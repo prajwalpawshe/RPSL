@@ -1,11 +1,13 @@
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
-import AuthPanel from './components/AuthPanel.jsx'
+import AuthPanel from './components/PortalAuth.jsx'
 import { useEffect, useState } from 'react'
 
 const validPages = ['home', 'services', 'network', 'about', 'fleet', 'login']
 
 function getPage() {
+  const hash = window.location.hash.toLowerCase()
+  if (new URLSearchParams(window.location.search).has('reset') || hash.includes('type=recovery')) return 'login'
   const route = window.location.hash.replace(/^#\/?/, '')
   return validPages.includes(route) ? route : 'home'
 }

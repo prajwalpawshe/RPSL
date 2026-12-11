@@ -50,9 +50,26 @@
 .auth__submit { height: 46px; display: flex; align-items: center; justify-content: space-between; margin-top: 2px; padding: 4px 4px 4px 16px; border-radius: 999px; background: #fff; color: #092734; font-size: 13px; font-weight: 650; }
 .auth__submit span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #092734; color: #fff; }
 .auth__submit svg { width: 18px; }
+.auth__submit:disabled { opacity: .7; cursor: wait; }
+.auth__password-field { position: relative; display: block; }
+.auth__password-field input { padding-right: 58px !important; }
+.auth__password-field button { position: absolute; top: 0; right: 7px; height: 100%; padding: 0 7px; color: #abd0d0; font-size: 10px; }
 .auth__register { margin-top: 18px; text-align: center; font-size: 12px; color: var(--ink-faint); }
 .auth__register a { color: #fff; border-bottom: 1px solid rgba(255,255,255,.4); }
 .auth__register button { color: #fff; border-bottom: 1px solid rgba(255,255,255,.4); }
+.auth__preview-warning { display: grid; gap: 7px; margin-top: 18px; padding: 12px; border: 1px solid rgba(255, 215, 136, .25); border-radius: 10px; background: rgba(255, 215, 136, .07); }
+.auth__preview-warning strong { color: #f0d7a2; font-size: 11px; }
+.auth__preview-warning span { color: var(--ink-faint); font-size: 10px; line-height: 1.5; }
+.auth__preview-warning button { justify-self: start; padding: 5px 0; color: #bcd4da; font-size: 10px; font-weight: 600; }
+.nav--hidden { display: none; }
+
+.candidate-workspace { min-height: 100svh; padding: 24px; background: #f3f5f9; color: #253248; }
+.candidate-workspace header { display: flex; justify-content: space-between; max-width: 900px; margin: 0 auto; padding: 14px 0; border-bottom: 1px solid #e4e9f0; font-size: 13px; font-weight: 700; }
+.candidate-workspace header button { color: #3478ee; font-size: 11px; }
+.candidate-workspace main { max-width: 900px; margin: 70px auto; }
+.candidate-workspace main > p:first-child { color: #7d8ba0; font-size: 11px; }
+.candidate-workspace h1 { margin: 8px 0; font-size: 32px; }
+.candidate-workspace main > p:last-child { max-width: 500px; color: #718097; font-size: 13px; line-height: 1.7; }
 
 @media (max-width: 860px) {
   .auth { grid-template-columns: 1fr; align-content: center; gap: 28px; padding-top: 96px; }
