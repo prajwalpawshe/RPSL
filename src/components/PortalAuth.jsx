@@ -12,7 +12,7 @@ function isRecoveryLink() {
     || window.location.hash.toLowerCase().includes('type=recovery')
 }
 
-function CandidateWorkspace({ user, onLogout }) {
+function CandidateWorkspace({ user, onLogout, authError }) {
   const [candidate, setCandidate] = useState(null)
   const [form, setForm] = useState(null)
   const [applications, setApplications] = useState([])
@@ -160,7 +160,7 @@ function CandidateWorkspace({ user, onLogout }) {
           ))}
         </nav>
 
-        {error && <p className="candidate-workspace__message is-error" role="alert">{error}</p>}
+        {(authError || error) && <p className="candidate-workspace__message is-error" role="alert">{authError || error}</p>}
         {notice && <p className="candidate-workspace__message" role="status">{notice}</p>}
         {loading ? <p className="candidate-workspace__loading">Loading your secure candidate workspace…</p> : candidate && <>
           {activeTab === 'overview' && <section className="candidate-workspace__overview">
@@ -249,14 +249,18 @@ export default function PortalAuth() {
   useEffect(() => {
     if (!supabase || isRecoveryLink()) return undefined
     let active = true
-    supabase.auth.getSession().then(async ({ data, error: sessionError }) => {
-      if (!active) return
-      if (sessionError) {
-        setError(sessionError.message)
-        return
-      }
-      if (data.session) await authorizeSession(data.session, null, () => active)
-    })
+    supabase.auth.getSession()
+      .then(async ({ data, error: sessionError }) => {
+        if (!active) return
+        if (sessionError) {
+          setError(sessionError.message)
+          return
+        }
+        if (data.session) await authorizeSession(data.session, null, () => active)
+      })
+      .catch((sessionError) => {
+        if (active) setError(`Unable to restore your session: ${sessionError instanceof Error ? sessionError.message : 'Please try signing in again.'}`)
+      })
     return () => { active = false }
   }, [])
 
@@ -275,24 +279,39 @@ export default function PortalAuth() {
       })
   }, [mode])
 
+  async function rejectSession(message, isActive) {
+    try {
+      const { error: logoutError } = await supabase.auth.signOut()
+      if (logoutError) throw logoutError
+    } catch (logoutError) {
+      if (isActive()) setError(`${message} Could not sign out: ${logoutError instanceof Error ? logoutError.message : 'Please try again.'}`)
+      return false
+    }
+    if (isActive()) setError(message)
+    return false
+  }
+
   async function authorizeSession(currentSession, requestedRole, isActive = () => true) {
-    const { data, error: profileError } = await supabase
-      .from('profiles')
-      .select('role,is_active,full_name')
-      .eq('id', currentSession.user.id)
-      .maybeSingle()
+    let data
+    let profileError
+    try {
+      ({ data, error: profileError } = await supabase
+        .from('profiles')
+        .select('role,is_active,full_name')
+        .eq('id', currentSession.user.id)
+        .maybeSingle())
+    } catch (requestError) {
+      if (!isActive()) return false
+      return rejectSession(`Unable to verify your account: ${requestError instanceof Error ? requestError.message : 'Please try again.'}`, isActive)
+    }
     if (!isActive()) return false
     if (profileError || !data || !data.is_active) {
-      await supabase.auth.signOut()
-      setError(profileError?.message || 'This account does not have an active RPSL profile.')
-      return false
+      return rejectSession(profileError?.message || 'This account does not have an active RPSL profile.', isActive)
     }
 
     const isStaff = staffRoles.includes(data.role)
     if ((requestedRole === 'admin' && !isStaff) || (requestedRole === 'candidate' && data.role !== 'candidate')) {
-      await supabase.auth.signOut()
-      setError('This account does not have permission to access that portal.')
-      return false
+      return rejectSession('This account does not have permission to access that portal.', isActive)
     }
 
     setProfile(data)
@@ -322,7 +341,14 @@ export default function PortalAuth() {
         return
       }
       setBusy(true)
-      const { error: updateError } = await supabase.auth.updateUser({ password })
+      let updateError
+      try {
+        ({ error: updateError } = await supabase.auth.updateUser({ password }))
+      } catch (requestError) {
+        setBusy(false)
+        setError(requestError instanceof Error ? requestError.message : 'Unable to update your password. Please try again.')
+        return
+      }
       if (!updateError) await supabase.auth.signOut()
       setBusy(false)
       if (updateError) setError(updateError.message)
@@ -356,18 +382,26 @@ export default function PortalAuth() {
       }
       setBusy(true)
       setAuthPersistence(form.get('remember') === 'on')
-      const { data, error: signupError } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            full_name: fullName,
-            mobile,
-            category,
-            vacancy_id: String(form.get('vacancy_id') || ''),
+      let data
+      let signupError
+      try {
+        ({ data, error: signupError } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              full_name: fullName,
+              mobile,
+              category,
+              vacancy_id: String(form.get('vacancy_id') || ''),
+            },
           },
-        },
-      })
+        }))
+      } catch (requestError) {
+        setBusy(false)
+        setError(requestError instanceof Error ? requestError.message : 'Unable to create your profile. Please try again.')
+        return
+      }
       setBusy(false)
       if (signupError) {
         setError(signupError.message)
@@ -389,7 +423,15 @@ export default function PortalAuth() {
 
     setBusy(true)
     setAuthPersistence(form.get('remember') === 'on')
-    const { data, error: loginError } = await supabase.auth.signInWithPassword({ email, password })
+    let data
+    let loginError
+    try {
+      ({ data, error: loginError } = await supabase.auth.signInWithPassword({ email, password }))
+    } catch (requestError) {
+      setBusy(false)
+      setError(requestError instanceof Error ? requestError.message : 'Unable to sign in. Please try again.')
+      return
+    }
     setBusy(false)
     if (loginError) {
       setError('Unable to sign in. Check your credentials and confirm your email address.')
@@ -410,7 +452,14 @@ export default function PortalAuth() {
     }
     setBusy(true)
     const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL}?reset=1`
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo })
+    let resetError
+    try {
+      ({ error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo }))
+    } catch (requestError) {
+      setBusy(false)
+      setError(requestError instanceof Error ? requestError.message : 'Unable to send a password reset email. Please try again.')
+      return
+    }
     setBusy(false)
     if (resetError) setError(resetError.message)
     else setNotice('If an account exists for that email, a password reset link will be sent.')
@@ -418,26 +467,32 @@ export default function PortalAuth() {
 
   async function handleLogout() {
     if (supabase && session) {
-      const { error: logoutError } = await supabase.auth.signOut()
-      if (logoutError) {
-        setError(`Could not sign out: ${logoutError.message}`)
+      try {
+        const { error: logoutError } = await supabase.auth.signOut()
+        if (logoutError) {
+          setError(`Could not sign out: ${logoutError.message}`)
+          return
+        }
+      } catch (logoutError) {
+        setError(`Could not sign out: ${logoutError instanceof Error ? logoutError.message : 'Please try again.'}`)
         return
       }
     }
     setSession(null)
     setProfile(null)
     setPreviewMode(false)
+    setError('')
   }
 
   if (previewMode || (session && profile && role === 'admin')) {
     const currentUser = previewMode
       ? { email: 'preview@rpsl.example', user_metadata: { full_name: 'Admin' } }
       : { ...session.user, user_metadata: { ...session.user.user_metadata, full_name: profile.full_name } }
-    return <AdminDashboard user={currentUser} previewMode={previewMode} onLogout={handleLogout} />
+    return <AdminDashboard user={currentUser} previewMode={previewMode} onLogout={handleLogout} authError={error} />
   }
 
   if (session && profile && role === 'candidate') {
-    return <CandidateWorkspace user={session.user} onLogout={handleLogout} />
+    return <CandidateWorkspace user={session.user} onLogout={handleLogout} authError={error} />
   }
 
   return (
@@ -480,7 +535,7 @@ export default function PortalAuth() {
               <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? 'Hide' : 'Show'}</button>
             </span>
           </label>
-          {mode === 'login' && <div className="auth__options"><label className="auth__remember"><input type="checkbox" name="remember" defaultChecked /><span>Keep me signed in</span></label><button type="button" onClick={handleForgotPassword}>Forgot password?</button></div>}
+          {mode === 'login' && <div className="auth__options"><label className="auth__remember"><input type="checkbox" name="remember" /><span>Keep me signed in on this device</span></label><button type="button" onClick={handleForgotPassword}>Forgot password?</button></div>}
           {error && <p className="auth__message is-error" role="alert">{error}</p>}
           {notice && <p className="auth__message" role="status">{notice}</p>}
           <button className="auth__submit" type="submit" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Sign in securely' : 'Create candidate profile'}<span><ArrowRight /></span></button>

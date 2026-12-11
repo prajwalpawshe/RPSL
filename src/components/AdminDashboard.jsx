@@ -86,7 +86,7 @@ function downloadCsv(rows, filename) {
   URL.revokeObjectURL(link.href)
 }
 
-export default function AdminDashboard({ user, previewMode = false, onLogout }) {
+export default function AdminDashboard({ user, previewMode = false, onLogout, authError = '' }) {
   const [section, setSection] = useState('Dashboard')
   const [candidates, setCandidates] = useState(previewMode ? demoCandidates.map(normalizeCandidate) : [])
   const [vacancies, setVacancies] = useState(previewMode ? demoVacancies : [])
@@ -448,11 +448,12 @@ export default function AdminDashboard({ user, previewMode = false, onLogout }) 
           <div className="rms-topbar__actions">
             <label className="rms-global-search"><Icon name="grid" /><input value={search} onChange={(event) => { setSearch(event.target.value); setSection('Candidate Management') }} placeholder="Search candidates, applications..." /></label>
             <button type="button" className="rms-topbar__notification" aria-label="Notifications" onClick={() => setSection('Notifications')}><Icon name="bell" /><i /></button>
-            <button type="button" className="rms-user-menu" onClick={onLogout}><span>{(user?.email || 'AD').slice(0, 2).toUpperCase()}</span><strong>{user?.user_metadata?.full_name || 'Admin'}</strong><small>Sign out</small></button>
+            <button type="button" className="rms-user-menu" onClick={onLogout} aria-label={`Sign out ${user?.email || 'admin'}`}><span>{(user?.email || 'AD').slice(0, 2).toUpperCase()}</span><strong>{user?.user_metadata?.full_name || 'Admin'}</strong><small>Sign out</small></button>
           </div>
         </header>
 
         <main className="rms-content">
+          {authError && <div className="rms-alert" role="alert">{authError}<button type="button" onClick={onLogout}>Retry sign out</button></div>}
           <div className="rms-page-heading">
             <div><p>Good morning, {user?.user_metadata?.full_name?.split(' ')[0] || 'Admin'}</p><h1>{pageTitle}</h1><span>Here’s what’s happening with your recruitment today.</span></div>
             <div className="rms-page-heading__actions">
