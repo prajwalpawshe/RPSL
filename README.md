@@ -33,9 +33,10 @@ mode.
 2. Run [`supabase/migrations/20261211000000_initial_rms.sql`](./supabase/migrations/20261211000000_initial_rms.sql).
    It creates the RMS tables, database role checks, row-level security policies,
    and a private, file-type/size-limited candidate storage bucket.
-3. In Supabase Authentication settings, set the site URL to
-   `https://prajwalpawshe.github.io/RPSL/` and add that URL and
-   `http://localhost:5173/` to the allowed redirect URLs.
+3. In Supabase Authentication settings, set the site URL to the primary
+   production frontend URL. Add the deployed domain and
+   `http://localhost:5173/**` to the allowed redirect URLs. If you also use
+   GitHub Pages, add `https://prajwalpawshe.github.io/RPSL/**`.
 4. Create an administrator account in Supabase Auth, then promote it using the
    SQL Editor (replace the email):
 
@@ -84,3 +85,26 @@ select **GitHub Actions** as the build and deployment source.
 
 The workflow sets the Vite base path for the `prajwalpawshe/RPSL` project site.
 Local development continues to use the root path.
+
+## Hostinger shared hosting
+
+The frontend is a static Vite site; Supabase remains the hosted backend.
+GitHub Actions secrets are only used by the GitHub Pages workflow. To deploy
+to a Hostinger domain:
+
+1. In the project folder, ensure `.env.local` contains `VITE_SUPABASE_URL` and
+   `VITE_SUPABASE_ANON_KEY` (the Supabase publishable/anon key). Never use a
+   service-role or secret key in this frontend.
+2. Build locally with `npm ci` followed by `npm run build`. The production
+   files will be in `dist/`; Vite uses `/` as the base path for this build.
+3. In Hostinger hPanel File Manager, upload the **contents** of `dist/` into
+   the domain's `public_html` directory, then enable SSL for the domain. Do not
+   upload `.env.local`, `node_modules`, or the project source.
+4. Update Supabase Auth's site URL and allowed redirect URLs for the exact
+   Hostinger domain as described above.
+5. Apply the RMS SQL migration in the Supabase SQL Editor and provision the
+   initial admin before accepting candidate registrations or documents.
+
+The portal routes use URL hashes (for example `/#/login`), so static hosting
+does not need extra route rewrite rules. Uploading the Vite `dist/` output does
+not apply database migrations or configure Supabase Auth.
