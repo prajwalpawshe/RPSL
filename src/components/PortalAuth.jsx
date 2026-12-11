@@ -13,10 +13,223 @@ function isRecoveryLink() {
 }
 
 function CandidateWorkspace({ user, onLogout }) {
+  const [candidate, setCandidate] = useState(null)
+  const [form, setForm] = useState(null)
+  const [applications, setApplications] = useState([])
+  const [activeTab, setActiveTab] = useState('overview')
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [applicationError, setApplicationError] = useState('')
+  const [notice, setNotice] = useState('')
+
+  useEffect(() => {
+    let active = true
+
+    async function loadWorkspace() {
+      const { data, error: candidateError } = await supabase
+        .from('candidates')
+        .select('id,candidate_code,full_name,father_name,mother_name,date_of_birth,gender,mobile,alternate_mobile,email,address,city,state,pin_code,qualification,experience_months,skills,category')
+        .eq('profile_id', user.id)
+        .maybeSingle()
+      if (!active) return
+      if (candidateError || !data) {
+        setError(candidateError?.message || 'Your candidate profile could not be found. Contact RPSL support.')
+        setLoading(false)
+        return
+      }
+
+      setCandidate(data)
+      setForm({
+        ...data,
+        experience_months: data.experience_months ?? '',
+        skills: (data.skills || []).join(', '),
+      })
+
+      const { data: applicationData, error: applicationsError } = await supabase.rpc('get_my_applications')
+      if (!active) return
+      if (applicationsError) setApplicationError(`Unable to load applications: ${applicationsError.message}`)
+      else setApplications(applicationData || [])
+      setLoading(false)
+    }
+
+    loadWorkspace().catch((loadError) => {
+      if (!active) return
+      setError(`Unable to load your candidate workspace: ${loadError.message}`)
+      setLoading(false)
+    })
+
+    return () => { active = false }
+  }, [user.id])
+
+  async function saveProfile(event) {
+    event.preventDefault()
+    setError('')
+    setNotice('')
+    if (!form.full_name.trim() || !form.mobile.trim()) {
+      setError('Full name and mobile number are required.')
+      return
+    }
+
+    const experienceMonths = form.experience_months === '' ? null : Number(form.experience_months)
+    if (experienceMonths !== null && (!Number.isInteger(experienceMonths) || experienceMonths < 0)) {
+      setError('Enter experience as a non-negative whole number of months.')
+      return
+    }
+
+    setSaving(true)
+    try {
+      const { error: saveError } = await supabase.rpc('update_my_candidate_profile', {
+        p_full_name: form.full_name.trim(),
+        p_father_name: form.father_name || null,
+        p_mother_name: form.mother_name || null,
+        p_date_of_birth: form.date_of_birth || null,
+        p_gender: form.gender || null,
+        p_mobile: form.mobile.trim(),
+        p_alternate_mobile: form.alternate_mobile || null,
+        p_address: form.address || null,
+        p_city: form.city || null,
+        p_state: form.state || null,
+        p_pin_code: form.pin_code || null,
+        p_qualification: form.qualification || null,
+        p_experience_months: experienceMonths,
+        p_skills: form.skills.split(',').map((skill) => skill.trim()).filter(Boolean),
+        p_category: form.category || null,
+      })
+      if (saveError) {
+        setError(`Could not save your profile: ${saveError.message}`)
+        return
+      }
+
+      const { data, error: reloadError } = await supabase
+        .from('candidates')
+        .select('id,candidate_code,full_name,father_name,mother_name,date_of_birth,gender,mobile,alternate_mobile,email,address,city,state,pin_code,qualification,experience_months,skills,category')
+        .eq('profile_id', user.id)
+        .maybeSingle()
+      if (reloadError || !data) {
+        setError(reloadError?.message || 'Profile saved, but it could not be reloaded.')
+        return
+      }
+      setCandidate(data)
+      setForm({
+        ...data,
+        experience_months: data.experience_months ?? '',
+        skills: (data.skills || []).join(', '),
+      })
+      setNotice('Your profile has been saved.')
+    } catch (saveError) {
+      setError(`Could not save your profile: ${saveError.message}`)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  function updateField(event) {
+    const { name, value } = event.target
+    setForm((current) => ({ ...current, [name]: value }))
+  }
+
+  const displayName = candidate?.full_name || user.user_metadata?.full_name || user.email
+  const completeFields = candidate
+    ? [candidate.full_name, candidate.mobile, candidate.date_of_birth, candidate.address, candidate.qualification]
+    : []
+  const completion = completeFields.length
+    ? Math.round((completeFields.filter(Boolean).length / completeFields.length) * 100)
+    : 0
+
   return (
     <section className="candidate-workspace">
-      <header><span>RPSL Candidate Portal</span><button type="button" onClick={onLogout}>Sign out</button></header>
-      <main><p>Candidate workspace</p><h1>Welcome, {user.user_metadata?.full_name || user.email}</h1><p>Your profile is registered. Application tracking and document submissions will be available from your candidate account.</p></main>
+      <header className="candidate-workspace__topbar">
+        <a className="candidate-workspace__brand" href="#/home"><span>R</span><strong>RPSL <small>Candidate portal</small></strong></a>
+        <div className="candidate-workspace__account"><span>{user.email}</span><button type="button" onClick={onLogout}>Sign out</button></div>
+      </header>
+      <main className="candidate-workspace__main">
+        <div className="candidate-workspace__heading">
+          <div><p>Candidate workspace</p><h1>Welcome, {displayName}</h1><span>Manage your profile and follow your application progress.</span></div>
+          {candidate?.candidate_code && <span className="candidate-workspace__code">{candidate.candidate_code}</span>}
+        </div>
+        <nav className="candidate-workspace__tabs" aria-label="Candidate sections">
+          {[
+            ['overview', 'Overview'],
+            ['profile', 'My profile'],
+            ['applications', 'My applications'],
+          ].map(([tab, label]) => (
+            <button type="button" key={tab} className={activeTab === tab ? 'is-active' : ''} aria-current={activeTab === tab ? 'page' : undefined} onClick={() => { setActiveTab(tab); setError(''); setNotice('') }}>
+              {label}
+            </button>
+          ))}
+        </nav>
+
+        {error && <p className="candidate-workspace__message is-error" role="alert">{error}</p>}
+        {notice && <p className="candidate-workspace__message" role="status">{notice}</p>}
+        {loading ? <p className="candidate-workspace__loading">Loading your secure candidate workspace…</p> : candidate && <>
+          {activeTab === 'overview' && <section className="candidate-workspace__overview">
+            <article className="candidate-workspace__card candidate-workspace__completion">
+              <p>Profile completion</p><strong>{completion}%</strong>
+              <div aria-label={`Profile ${completion}% complete`}><span style={{ width: `${completion}%` }} /></div>
+              <small>{completion === 100 ? 'Your key profile details are complete.' : 'Complete your profile so the recruitment team can review your application.'}</small>
+              <button type="button" onClick={() => setActiveTab('profile')}>Update profile</button>
+            </article>
+            <article className="candidate-workspace__card">
+              <p>Applications</p><strong>{applications.length}</strong><small>Applications linked to your account</small>
+              <button type="button" onClick={() => setActiveTab('applications')}>View applications</button>
+            </article>
+            <article className="candidate-workspace__card candidate-workspace__welcome">
+              <p>Your RPSL account</p><h2>{candidate.category || 'Candidate'}</h2>
+              <span>{candidate.email || user.email}</span>
+              <small>Keep your contact details and qualifications up to date.</small>
+            </article>
+            <section className="candidate-workspace__card candidate-workspace__recent">
+              <div className="candidate-workspace__section-heading"><div><p>Latest activity</p><h2>Application progress</h2></div><button type="button" onClick={() => setActiveTab('applications')}>See all</button></div>
+              {applicationError && <p className="candidate-workspace__inline-error" role="alert">{applicationError}</p>}
+              {applications.length ? applications.slice(0, 3).map((application) => (
+                <article className="candidate-workspace__application" key={application.application_id}>
+                  <span className="candidate-workspace__application-mark">R</span>
+                  <div><strong>{application.job_title}</strong><small>{application.location || 'Location to be confirmed'} · Applied {new Date(application.applied_at).toLocaleDateString()}</small></div>
+                  <b>{application.status}</b>
+                </article>
+              )) : <p className="candidate-workspace__empty">No applications yet. Open vacancies will appear here after you apply.</p>}
+            </section>
+          </section>}
+
+          {activeTab === 'profile' && form && <section className="candidate-workspace__card candidate-workspace__profile">
+            <div className="candidate-workspace__section-heading"><div><p>Personal information</p><h2>My profile</h2></div><span>Fields marked * are required</span></div>
+            <form onSubmit={saveProfile}>
+              <div className="candidate-workspace__form-grid">
+                <label>Full name *<input name="full_name" value={form.full_name || ''} onChange={updateField} required autoComplete="name" /></label>
+                <label>Email address<input value={candidate.email || user.email || ''} readOnly /></label>
+                <label>Mobile number *<input name="mobile" type="tel" value={form.mobile || ''} onChange={updateField} required autoComplete="tel" /></label>
+                <label>Alternate phone<input name="alternate_mobile" type="tel" value={form.alternate_mobile || ''} onChange={updateField} /></label>
+                <label>Father's name<input name="father_name" value={form.father_name || ''} onChange={updateField} /></label>
+                <label>Mother's name<input name="mother_name" value={form.mother_name || ''} onChange={updateField} /></label>
+                <label>Date of birth<input name="date_of_birth" type="date" value={form.date_of_birth || ''} onChange={updateField} /></label>
+                <label>Gender<select name="gender" value={form.gender || ''} onChange={updateField}><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></label>
+                <label>Candidate category<select name="category" value={form.category || 'GP Rating'} onChange={updateField}><option>GP Rating</option><option>Open CDC</option><option>Deck</option><option>Engine</option></select></label>
+                <label>Highest qualification<input name="qualification" value={form.qualification || ''} onChange={updateField} /></label>
+                <label>Experience (months)<input name="experience_months" type="number" min="0" step="1" value={form.experience_months} onChange={updateField} /></label>
+                <label>Skills (separate with commas)<input name="skills" value={form.skills || ''} onChange={updateField} placeholder="Navigation, safety, engine operations" /></label>
+                <label className="candidate-workspace__wide-field">Address<input name="address" value={form.address || ''} onChange={updateField} autoComplete="street-address" /></label>
+                <label>City<input name="city" value={form.city || ''} onChange={updateField} autoComplete="address-level2" /></label>
+                <label>State<input name="state" value={form.state || ''} onChange={updateField} autoComplete="address-level1" /></label>
+                <label>PIN code<input name="pin_code" value={form.pin_code || ''} onChange={updateField} autoComplete="postal-code" /></label>
+              </div>
+              <div className="candidate-workspace__form-actions"><span>Your contact email is managed through your sign-in account.</span><button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save profile'}</button></div>
+            </form>
+          </section>}
+
+          {activeTab === 'applications' && <section className="candidate-workspace__card candidate-workspace__applications">
+            <div className="candidate-workspace__section-heading"><div><p>Recruitment updates</p><h2>My applications</h2></div></div>
+            {applicationError && <p className="candidate-workspace__inline-error" role="alert">{applicationError}</p>}
+            {applications.length ? applications.map((application) => (
+              <article className="candidate-workspace__application" key={application.application_id}>
+                <span className="candidate-workspace__application-mark">R</span>
+                <div><strong>{application.job_title}</strong><small>{application.location || 'Location to be confirmed'} · Applied {new Date(application.applied_at).toLocaleDateString()}</small></div>
+                <b>{application.status}</b>
+              </article>
+            )) : <p className="candidate-workspace__empty">You have no applications yet. When you apply for an open vacancy, its status will appear here.</p>}
+          </section>}
+        </>}
+      </main>
     </section>
   )
 }

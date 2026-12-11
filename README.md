@@ -33,11 +33,15 @@ mode.
 2. Run [`supabase/migrations/20261211000000_initial_rms.sql`](./supabase/migrations/20261211000000_initial_rms.sql).
    It creates the RMS tables, database role checks, row-level security policies,
    and a private, file-type/size-limited candidate storage bucket.
-3. In Supabase Authentication settings, set the site URL to the primary
+3. Run [`supabase/migrations/20261211010000_candidate_workspace.sql`](./supabase/migrations/20261211010000_candidate_workspace.sql).
+   It enables candidates to update only their own profile through a restricted
+   database function and read their own application status without exposing
+   internal remarks or staff assignments.
+4. In Supabase Authentication settings, set the site URL to the primary
    production frontend URL. Add the deployed domain and
    `http://localhost:5173/**` to the allowed redirect URLs. If you also use
    GitHub Pages, add `https://prajwalpawshe.github.io/RPSL/**`.
-4. Create an administrator account in Supabase Auth, then promote it using the
+5. Create or invite an administrator account in Supabase Auth, then promote it using the
    SQL Editor (replace the email):
 
    ```sql
@@ -53,11 +57,17 @@ mode.
 
    Admin accounts must be provisioned by a trusted administrator; public
    candidate registration cannot select or assign an administrative role.
-5. Copy `.env.example` to `.env.local` and set the project URL and publishable
+   There is no built-in/default admin password. Let Supabase send an invite or
+   password-reset link; never hard-code or share an administrator password.
+6. Copy `.env.example` to `.env.local` and set the project URL and publishable
    (anon) key for local development. Never put a Supabase service-role key in
    frontend code or a `VITE_` variable.
-6. Add the repository Actions secrets `VITE_SUPABASE_URL` and
+7. Add the repository Actions secrets `VITE_SUPABASE_URL` and
    `VITE_SUPABASE_ANON_KEY` so GitHub Pages builds the connected frontend.
+
+After candidate sign-in, the portal shows their profile, profile completion,
+and application statuses. Candidate profile edits and application lookup are
+restricted to the signed-in candidate by the second migration.
 
 The frontend publishable key is not an authorization boundary: all access to
 candidate data and private files must continue to be enforced by database and
