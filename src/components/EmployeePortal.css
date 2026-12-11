@@ -1,0 +1,58 @@
+.employee-shell,
+.employee-admin { min-height: 100vh; background: #f3f6f9; color: #10243e; display: grid; grid-template-columns: 230px minmax(0, 1fr); }
+.employee-shell__sidebar,
+.employee-admin aside { background: #10243e; padding: 24px 18px; color: white; display: flex; flex-direction: column; }
+.employee-shell__brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; margin-bottom: 28px; }
+.employee-shell__brand > span { width: 38px; height: 38px; border: 1px solid #48aee1; border-radius: 50%; display: grid; place-items: center; }
+.employee-shell__brand strong { display: flex; flex-direction: column; }
+.employee-shell__brand small { font-size: 11px; font-weight: 500; color: #aab9cb; }
+.employee-shell__sidebar nav,
+.employee-admin aside nav { display: grid; gap: 4px; }
+.employee-shell__sidebar nav a,
+.employee-admin aside nav a,
+.employee-shell__sidebar button,
+.employee-admin aside > a:last-child { color: #d8e3ee; border: 0; background: transparent; text-decoration: none; padding: 11px 12px; border-radius: 8px; text-align: left; font: inherit; }
+.employee-shell__sidebar nav a.is-active,
+.employee-admin aside nav a.is-active { background: #1d4e78; color: white; }
+.employee-shell__sidebar button { margin-top: auto; cursor: pointer; }
+.employee-shell__main,
+.employee-admin main { padding: 32px; }
+.employee-shell__main header,
+.employee-admin main header { margin-bottom: 24px; }
+.employee-shell__main header p,
+.employee-admin main header p { color: #60758d; margin: 0 0 4px; }
+.employee-shell__main header h1,
+.employee-admin main header h1 { margin: 0; }
+.employee-card { background: white; border: 1px solid #dde5ec; border-radius: 12px; padding: 24px; box-shadow: 0 8px 28px rgba(21, 52, 82, .06); }
+.employee-card__eyebrow { color: #1683ba; text-transform: uppercase; font-size: 12px; font-weight: 700; }
+.employee-state { max-width: 560px; margin: 40px auto; background: white; border-radius: 12px; padding: 20px; text-align: center; }
+.employee-state.is-error { color: #9d2637; background: #fff1f3; }
+.employee-login { min-height: 100vh; display: grid; place-items: center; background: linear-gradient(135deg, #10243e, #177aa8); padding: 24px; }
+.employee-login__panel { width: min(430px, 100%); background: white; border-radius: 16px; padding: 32px; box-shadow: 0 24px 60px rgba(0, 0, 0, .22); }
+.employee-login__brand { display: flex; align-items: center; gap: 10px; color: #10243e; text-decoration: none; }
+.employee-login__brand > span { width: 42px; height: 42px; border: 1px solid #1683ba; border-radius: 50%; display: grid; place-items: center; }
+.employee-login__brand strong { display: flex; flex-direction: column; }
+.employee-login__brand small { color: #6c7d8e; }
+.employee-login__heading { margin: 28px 0 20px; }
+.employee-login__heading p { color: #1683ba; text-transform: uppercase; font-size: 12px; font-weight: 700; }
+.employee-login__heading h1 { margin: 4px 0; }
+.employee-login form { display: grid; gap: 14px; }
+.employee-login label { display: grid; gap: 7px; color: #42566b; font-size: 14px; }
+.employee-login input[type="email"],
+.employee-login input[type="password"] { width: 100%; box-sizing: border-box; border: 1px solid #ccd7e2; border-radius: 8px; padding: 12px; }
+.employee-login__remember { display: flex !important; grid-auto-flow: column; align-items: center; justify-content: start; }
+.employee-login form button { border: 0; border-radius: 8px; background: #1683ba; color: white; padding: 13px; font-weight: 700; cursor: pointer; }
+.employee-login__panel > a { display: block; margin-top: 18px; text-align: center; color: #1683ba; }
+@media (max-width: 760px) {
+  .employee-shell,
+  .employee-admin { grid-template-columns: 1fr; }
+  .employee-shell__sidebar,
+  .employee-admin aside { position: sticky; top: 0; z-index: 2; padding: 10px 14px; }
+  .employee-shell__sidebar nav,
+  .employee-admin aside nav { display: flex; overflow-x: auto; }
+  .employee-shell__sidebar nav a,
+  .employee-admin aside nav a { white-space: nowrap; }
+  .employee-shell__sidebar button { margin: 0; }
+  .employee-shell__main,
+  .employee-admin main { padding: 20px 14px; }
+}
