@@ -41,6 +41,7 @@ create sequence public.candidate_code_sequence;
 create function public.assign_candidate_code()
 returns trigger
 language plpgsql
+security definer
 set search_path = ''
 as $$
 begin
@@ -82,6 +83,7 @@ create sequence public.vacancy_code_sequence;
 create function public.assign_vacancy_code()
 returns trigger
 language plpgsql
+security definer
 set search_path = ''
 as $$
 begin
