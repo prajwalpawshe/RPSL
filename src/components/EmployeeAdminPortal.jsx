@@ -4,9 +4,10 @@ import { canManageEmployees, isActiveEmployee, loadAccess, RECRUITMENT_STAFF_ROL
 import { errorMessage } from '../lib/attendance.js'
 import { Loading } from './attendance/AttendanceUI.jsx'
 import HRWorkspace, { HR_SECTIONS } from './hr/HRWorkspace.jsx'
+import NotificationBell from './attendance/NotificationBell.jsx'
 import './EmployeePortal.css'
 
-const icons = { overview: '▦', employees: '◉', attendance: '◷', leaves: '✈', payroll: '₹', holidays: '☀', settings: '⚙' }
+const icons = { overview: '▦', employees: '◉', attendance: '◷', leaves: '✈', corrections: '✎', announcements: '✉', payroll: '₹', holidays: '☀', settings: '⚙' }
 
 // #/admin/hr is the overview; every other section is #/admin/<key>.
 // #/admin/reports is the old name for payroll.
@@ -126,6 +127,7 @@ export default function EmployeeAdminPortal({ route }) {
       <div className="emp-main">
         <header className="emp-topbar">
           <span className="emp-topbar__office">RPSL · HR workspace</span>
+          <NotificationBell />
           <div className="emp-topbar__user">
             <span aria-hidden="true">{initials}</span>
             <div><strong>{name}</strong><small>{profile.role.replace(/_/g, ' ')}</small></div>

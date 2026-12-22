@@ -6,10 +6,12 @@ import EmployeeDashboard from './EmployeeDashboard.jsx'
 import MyAttendance from './MyAttendance.jsx'
 import MyLeave from './MyLeave.jsx'
 import MyProfile from './MyProfile.jsx'
+import MyCorrections from './MyCorrections.jsx'
+import NotificationBell from '../attendance/NotificationBell.jsx'
 
 const navigation = [
   { group: 'Overview', items: [['employee/dashboard', 'Dashboard', '▦']] },
-  { group: 'Attendance', items: [['employee/attendance', 'My Attendance', '◷'], ['employee/leave', 'Leave', '✈']] },
+  { group: 'Attendance', items: [['employee/attendance', 'My Attendance', '◷'], ['employee/leave', 'Leave', '✈'], ['employee/corrections', 'Corrections', '✎']] },
   { group: 'Account', items: [['employee/profile', 'My Profile', '◉']] },
 ]
 
@@ -17,6 +19,7 @@ const titles = {
   'employee/dashboard': 'Dashboard',
   'employee/attendance': 'Attendance & Leave Management',
   'employee/leave': 'Attendance & Leave Management',
+  'employee/corrections': 'Attendance & Leave Management',
   'employee/profile': 'My Profile',
 }
 
@@ -67,6 +70,7 @@ export default function EmployeeWorkspace({ route, profile, employee, settings, 
       <div className="emp-main">
         <header className="emp-topbar">
           <span className="emp-topbar__office">{settings?.office_name || 'RPSL'} · {timeZone}</span>
+          <NotificationBell timeZone={timeZone} />
           <div className="emp-topbar__user">
             <span aria-hidden="true">{initials}</span>
             <div><strong>{name}</strong><small>{employee.employee_code} · {employee.designation || 'Employee'}</small></div>
@@ -80,6 +84,7 @@ export default function EmployeeWorkspace({ route, profile, employee, settings, 
           {page === 'employee/dashboard' && <EmployeeDashboard {...shared} />}
           {page === 'employee/attendance' && <MyAttendance {...shared} />}
           {page === 'employee/leave' && <MyLeave {...shared} />}
+          {page === 'employee/corrections' && <MyCorrections {...shared} />}
           {page === 'employee/profile' && <MyProfile {...shared} />}
         </div>
       </div>

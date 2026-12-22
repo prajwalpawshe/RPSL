@@ -147,3 +147,23 @@
   .att-stat strong { font-size: 21px; }
   .att-table { font-size: 13px; }
 }
+
+/* Notification bell */
+.att-bell { position: relative; margin-left: auto; }
+.att-bell__button { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--att-line); border-radius: 10px; background: #fff; color: var(--att-navy); cursor: pointer; }
+.att-bell__button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.att-bell__count { position: absolute; top: -6px; right: -6px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #d64545; color: #fff; font-size: 11px; font-weight: 700; line-height: 19px; text-align: center; }
+.att-bell__panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; width: min(360px, calc(100vw - 24px)); max-height: 440px; overflow-y: auto; border: 1px solid var(--att-line); border-radius: 12px; background: #fff; box-shadow: 0 18px 40px rgba(16, 36, 62, 0.16); }
+.att-bell__head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--att-line); background: #fff; color: var(--att-navy); }
+.att-bell__head button { border: 0; background: none; color: var(--att-ocean); font-size: 12px; font-weight: 600; cursor: pointer; }
+.att-bell__empty { padding: 18px 14px; color: var(--att-muted); font-size: 13px; }
+.att-bell ul { margin: 0; padding: 0; list-style: none; }
+.att-bell li button { display: grid; gap: 3px; width: 100%; padding: 11px 14px; border: 0; border-bottom: 1px solid #f0f3f6; background: #fff; color: var(--att-text); text-align: left; cursor: pointer; }
+.att-bell li button:hover { background: #f6f9fb; }
+.att-bell li button.is-unread { background: #eef7fc; }
+.att-bell li strong { font-size: 13px; color: var(--att-navy); }
+.att-bell li span { font-size: 12.5px; color: #4f6177; }
+.att-bell li small { font-size: 11px; color: var(--att-muted); }
+
+.att-link { display: block; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--att-ocean); font-size: 12px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.att-form label > small { color: var(--att-muted); font-size: 12px; font-weight: 400; }

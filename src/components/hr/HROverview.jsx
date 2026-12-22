@@ -6,7 +6,7 @@ import { EmptyState, Loading, Message, StatCard, StatusChip } from '../attendanc
 const attended = ['Present', 'Late', 'Half Day', 'Logged In']
 
 export default function HROverview({ today, timeZone, onNavigate }) {
-  const [state, setState] = useState({ loading: true, error: '', rows: [], pendingLeave: 0, missing: 0 })
+  const [state, setState] = useState({ loading: true, error: '', rows: [], pendingLeave: 0, pendingCorrections: 0, missing: 0 })
   const [version, setVersion] = useState(0)
 
   useEffect(() => {
@@ -14,19 +14,21 @@ export default function HROverview({ today, timeZone, onNavigate }) {
     async function load() {
       // Flag yesterday's forgotten punch-outs before counting them.
       await supabase.rpc('flag_missing_punch_outs')
-      const [day, pending, missing] = await Promise.all([
+      const [day, pending, missing, corrections] = await Promise.all([
         supabase.rpc('get_attendance_day', { p_date: today }),
         supabase.from('leave_requests').select('id', { count: 'exact', head: true }).eq('status', 'Pending'),
         supabase.from('attendance_records').select('id', { count: 'exact', head: true }).eq('status', 'Missing Punch Out'),
+        supabase.from('attendance_correction_requests').select('id', { count: 'exact', head: true }).eq('status', 'Pending'),
       ])
       if (!active) return
-      const error = day.error || pending.error || missing.error
+      const error = day.error || pending.error || missing.error || corrections.error
       setState({
         loading: false,
         error: error ? errorMessage(error, 'Unable to load today\'s attendance.') : '',
         rows: day.data || [],
         pendingLeave: pending.count || 0,
         missing: missing.count || 0,
+        pendingCorrections: corrections.count || 0,
       })
     }
     load().catch((error) => { if (active) setState((current) => ({ ...current, loading: false, error: errorMessage(error) })) })
@@ -60,6 +62,7 @@ export default function HROverview({ today, timeZone, onNavigate }) {
           <div className="att-card__head"><div><h2>Needs attention</h2><p>Items waiting for HR</p></div></div>
           <ul className="emp-list">
             <li><div><strong>{state.pendingLeave} pending leave request{state.pendingLeave === 1 ? '' : 's'}</strong><small>Approve or reject with comments</small></div><button type="button" className="att-btn att-btn--secondary att-btn--small" onClick={() => onNavigate?.('leaves')}>Review</button></li>
+            <li><div><strong>{state.pendingCorrections} attendance correction request{state.pendingCorrections === 1 ? '' : 's'}</strong><small>Sent by employees for missed punches</small></div><button type="button" className="att-btn att-btn--secondary att-btn--small" onClick={() => onNavigate?.('corrections')}>Review</button></li>
             <li><div><strong>{state.missing} missing punch-out{state.missing === 1 ? '' : 's'}</strong><small>Correct with a reason; originals are kept</small></div><button type="button" className="att-btn att-btn--secondary att-btn--small" onClick={() => onNavigate?.('attendance')}>Open attendance</button></li>
           </ul>
         </article>

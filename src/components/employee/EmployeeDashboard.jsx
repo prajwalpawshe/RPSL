@@ -1,9 +1,11 @@
 import { formatDay, formatDuration, formatTime, summarizeMonth } from '../../lib/attendance.js'
 import { EmptyState, Loading, Message, StatCard, StatusChip } from '../attendance/AttendanceUI.jsx'
 import PunchCard from './PunchCard.jsx'
+import Announcements from './Announcements.jsx'
+import WorldClock from './WorldClock.jsx'
 import { useMyLeaveRequests } from './useEmployeeData.js'
 
-export default function EmployeeDashboard({ timeZone, today, current, todayRow, version, refresh }) {
+export default function EmployeeDashboard({ settings, timeZone, today, current, todayRow, version, refresh }) {
   const summary = summarizeMonth(current.days.filter((day) => day.calendar_date <= today))
   const leave = useMyLeaveRequests(version)
   const pending = leave.requests.filter((request) => request.status === 'Pending')
@@ -35,6 +37,11 @@ export default function EmployeeDashboard({ timeZone, today, current, todayRow, 
         <StatCard label="Half days" value={summary.halfDay} detail="Below half-day hours" />
         <StatCard label="Leave" value={summary.leave} detail="Approved leave days" />
         <StatCard label="Absences" value={summary.absent} tone={summary.absent ? 'danger' : ''} detail={summary.missingPunchOut ? `${summary.missingPunchOut} missing punch-out` : 'Working days without attendance'} />
+      </div>
+
+      <div className="emp-dashboard__bottom">
+        <Announcements timeZone={timeZone} />
+        <WorldClock zones={settings?.world_clock_zones} officeZone={timeZone} />
       </div>
 
       <div className="emp-dashboard__bottom">

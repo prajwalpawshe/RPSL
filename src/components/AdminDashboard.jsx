@@ -40,7 +40,7 @@ const sidebarItems = [
 
 // HR group: employees, attendance and payroll. Shown to HR/admin roles only;
 // the database enforces the same rule. Also available standalone at #/admin/hr.
-const hrIcons = { overview: 'grid', employees: 'users', attendance: 'clock', leaves: 'clipboard', payroll: 'chart', holidays: 'check', settings: 'settings' }
+const hrIcons = { overview: 'grid', employees: 'users', attendance: 'clock', leaves: 'clipboard', corrections: 'file', announcements: 'bell', payroll: 'chart', holidays: 'check', settings: 'settings' }
 const hrItems = HR_SECTIONS.map(([key, label]) => ({ label: key === 'overview' ? 'HR Overview' : label, icon: hrIcons[key], group: 'HR', hrKey: key }))
 
 const iconPaths = {

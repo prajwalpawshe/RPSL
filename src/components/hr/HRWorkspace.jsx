@@ -9,6 +9,8 @@ import HRLeaves from './HRLeaves.jsx'
 import HRPayroll from './HRPayroll.jsx'
 import HRHolidays from './HRHolidays.jsx'
 import HRSettings from './HRSettings.jsx'
+import HRCorrections from './HRCorrections.jsx'
+import HRAnnouncements from './HRAnnouncements.jsx'
 import './hr.css'
 
 export { HR_SECTIONS } from './sections.js'
@@ -70,6 +72,8 @@ export default function HRWorkspace({ section, previewMode = false, onNavigate }
       {section === 'employees' && <HREmployees {...shared} />}
       {section === 'attendance' && <HRAttendance {...shared} />}
       {section === 'leaves' && <HRLeaves {...shared} />}
+      {section === 'corrections' && <HRCorrections {...shared} />}
+      {section === 'announcements' && <HRAnnouncements {...shared} />}
       {section === 'payroll' && <HRPayroll {...shared} />}
       {section === 'holidays' && <HRHolidays {...shared} />}
       {section === 'settings' && <HRSettings {...shared} />}

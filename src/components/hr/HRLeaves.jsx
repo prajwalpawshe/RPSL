@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase.js'
 import { downloadText, errorMessage, formatDay, monthStart, shiftMonth, toCsv } from '../../lib/attendance.js'
 import { EmptyState, Loading, Message } from '../attendance/AttendanceUI.jsx'
+import { openEmployeeDocument } from '../../lib/employeeAccess.js'
 
 const tabs = ['Pending', 'Approved', 'Rejected', 'Withdrawn', 'All', 'Calendar']
 const statusTone = { Pending: 'late', Approved: 'present', Rejected: 'absent', Withdrawn: 'none' }
@@ -23,7 +24,7 @@ export default function HRLeaves({ today, currentEmployeeId }) {
     let active = true
     let query = supabase
       .from('leave_requests')
-      .select('id,employee_id,start_date,end_date,reason,status,reviewer_comments,reviewed_at,created_at,employee:employee_profiles(full_name,employee_code,department:departments(name)),leave_type:leave_types(name,is_paid)')
+      .select('id,employee_id,start_date,end_date,reason,status,reviewer_comments,reviewed_at,created_at,document_path,employee:employee_profiles(full_name,employee_code,department:departments(name)),leave_type:leave_types(name,is_paid)')
     if (tab === 'Calendar') {
       const monthEnd = shiftMonth(month, 1)
       query = query.eq('status', 'Approved').lt('start_date', monthEnd).gte('end_date', month).order('start_date')
@@ -106,7 +107,7 @@ export default function HRLeaves({ today, currentEmployeeId }) {
                     <td><strong>{request.employee?.full_name}</strong><small>{request.employee?.employee_code}{request.employee?.department?.name ? ` · ${request.employee.department.name}` : ''}</small></td>
                     <td>{request.leave_type?.name}<small>{request.leave_type?.is_paid ? 'Paid' : 'Unpaid'}</small></td>
                     <td>{formatDay(request.start_date)}{request.end_date !== request.start_date ? ` – ${formatDay(request.end_date)}` : ''}<small>{dayCount(request.start_date, request.end_date)} day(s)</small></td>
-                    <td className="hr-note">{request.reason}{request.reviewer_comments && <small>HR: {request.reviewer_comments}</small>}</td>
+                    <td className="hr-note">{request.reason}{request.reviewer_comments && <small>HR: {request.reviewer_comments}</small>}{request.document_path && <button type="button" className="att-link" onClick={() => openEmployeeDocument(request.document_path).catch((error) => setNotice({ tone: 'error', text: errorMessage(error) }))}>View document</button>}</td>
                     <td>
                       {request.status === 'Pending' ? (own ? <small>Your own request — another HR user must decide it.</small> : (
                         <div className="hr-decision">

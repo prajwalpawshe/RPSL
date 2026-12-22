@@ -49,6 +49,16 @@ function OfficeSettingsForm({ settings, onSaved }) {
       weekly_offs: weeklyOffs,
       working_days: days.map((_, index) => index).filter((index) => !weeklyOffs.includes(index)),
       overnight_shifts_enabled: form.get('overnight_shifts_enabled') === 'on',
+      world_clock_zones: [...new Set(String(form.get('world_clock_zones') || '').split(',').map((zone) => zone.trim()).filter(Boolean))],
+    }
+    const badZone = update.world_clock_zones.find((zone) => !validTimeZone(zone))
+    if (badZone) {
+      setNotice({ tone: 'error', text: `World clock: "${badZone}" is not a valid timezone. Use names like Asia/Dubai.` })
+      return
+    }
+    if (update.world_clock_zones.length > 8) {
+      setNotice({ tone: 'error', text: 'The world clock shows at most 8 timezones.' })
+      return
     }
     if (!update.office_name || !update.standard_start_time || !update.standard_end_time) {
       setNotice({ tone: 'error', text: 'Office name, start time and end time are required.' })
@@ -98,6 +108,9 @@ function OfficeSettingsForm({ settings, onSaved }) {
             <label key={day} className="att-form__check"><input type="checkbox" name={`off_${index}`} defaultChecked={settings.weekly_offs?.includes(index)} />{day}</label>
           ))}
         </fieldset>
+        <label>World clock on employee dashboards (up to 8, comma-separated)
+          <input name="world_clock_zones" defaultValue={(settings.world_clock_zones || []).join(', ')} placeholder="Asia/Kolkata, Asia/Dubai, Asia/Singapore, Europe/London" />
+        </label>
         <label className="att-form__check"><input type="checkbox" name="overnight_shifts_enabled" defaultChecked={settings.overnight_shifts_enabled} />Allow overnight shifts (punch out the day after punching in)</label>
         <Message tone={notice?.tone}>{notice?.text}</Message>
         <div className="att-form__actions"><button className="att-btn att-btn--primary" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save settings'}</button></div>

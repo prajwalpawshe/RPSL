@@ -40,3 +40,23 @@ export async function loadOfficeSettings() {
   if (error) throw error
   return data
 }
+
+// Private employee files (leave documents). Opens a short-lived signed URL;
+// Storage policies decide who may read the file.
+export const EMPLOYEE_BUCKET = 'employee-private'
+export const LEAVE_DOCUMENT_TYPES = ['application/pdf', 'image/jpeg', 'image/png']
+export const LEAVE_DOCUMENT_MAX_BYTES = 10 * 1024 * 1024
+
+export async function openEmployeeDocument(path) {
+  // Open the tab first so pop-up blockers allow it, then point it at the file.
+  // (With "noopener" window.open returns null, so detach the opener instead.)
+  const tab = window.open('', '_blank')
+  if (tab) tab.opener = null
+  const { data, error } = await supabase.storage.from(EMPLOYEE_BUCKET).createSignedUrl(path, 60)
+  if (error) {
+    tab?.close()
+    throw error
+  }
+  if (tab) tab.location.href = data.signedUrl
+  else window.location.assign(data.signedUrl)
+}

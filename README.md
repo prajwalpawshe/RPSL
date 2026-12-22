@@ -87,10 +87,13 @@ Setup, after steps 1–3 above:
 
 1. Run, in order,
    [`20261211020000_employee_portal.sql`](./supabase/migrations/20261211020000_employee_portal.sql) and
-   [`20261222000000_employee_attendance_hr.sql`](./supabase/migrations/20261222000000_employee_attendance_hr.sql).
+   [`20261222000000_employee_attendance_hr.sql`](./supabase/migrations/20261222000000_employee_attendance_hr.sql), then
+   [`20261223000000_employee_portal_phase2.sql`](./supabase/migrations/20261223000000_employee_portal_phase2.sql).
    The second migration also stops the `employee` role from reading candidate
    records, and removes HR's direct write access to attendance and leave tables
-   so every change goes through audited database functions.
+   so every change goes through audited database functions. The third adds
+   attendance correction requests, in-app notifications, leave documents (a
+   private `employee-private` storage bucket) and the world clock setting.
 2. Deploy the invitation function. It is the only code that uses the
    service-role key, and it runs on Supabase, never in the browser:
 
@@ -123,14 +126,22 @@ an invitation. There is no employee self-registration. Punch times are taken
 from the database clock, not the employee's device. A missing punch-out is
 flagged for HR, and corrections require a reason and keep the original values.
 
+Employees can also request an attendance correction (for a missed or wrong
+punch), attach a supporting document to a leave request, and see HR
+announcements and a world clock on their dashboard. A bell in the top bar
+shows notifications for leave decisions, correction decisions, new
+announcements and, for HR, new requests. Notifications are in-app only; email
+delivery is not set up yet.
+
 The **Payroll** screen exports monthly attendance totals (present, late, half
 days, leave, absent, missing punch-outs, worked time). It does not calculate
 salary. Leave balances are not shown until an accrual policy is configured.
 
 To check the database rules on a **staging** project, run
 [`supabase/tests/employee_portal_rls.sql`](./supabase/tests/employee_portal_rls.sql)
-in the SQL Editor. It creates test users inside a transaction, rolls everything
-back, and ends with `ALL EMPLOYEE PORTAL TESTS PASSED`. Do not run it on
+and [`supabase/tests/employee_portal_phase2_rls.sql`](./supabase/tests/employee_portal_phase2_rls.sql)
+in the SQL Editor. Each creates test users inside a transaction, rolls
+everything back, and ends with a `... TESTS PASSED` line. Do not run it on
 production.
 
 ### Bhavna chatbot

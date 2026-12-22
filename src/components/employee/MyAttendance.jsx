@@ -9,6 +9,7 @@ export function AttendanceTabs({ active }) {
     <nav className="att-tabs" aria-label="Attendance sections">
       <a href="#/employee/attendance" className={active === 'attendance' ? 'is-active' : ''} aria-current={active === 'attendance' ? 'page' : undefined}>Attendance</a>
       <a href="#/employee/leave" className={active === 'leave' ? 'is-active' : ''} aria-current={active === 'leave' ? 'page' : undefined}>Leave</a>
+      <a href="#/employee/corrections" className={active === 'corrections' ? 'is-active' : ''} aria-current={active === 'corrections' ? 'page' : undefined}>Corrections</a>
     </nav>
   )
 }
@@ -60,6 +61,7 @@ export default function MyAttendance({ timeZone, today, currentMonth, current, t
                 {selected.holiday_name && <div><dt>Holiday</dt><dd>{selected.holiday_name}</dd></div>}
                 {selected.note && <div><dt>Note</dt><dd>{selected.note}</dd></div>}
               </dl>
+              {selected.calendar_date <= today && <a className="att-btn att-btn--secondary att-btn--small" href="#/employee/corrections">Request a correction</a>}
             </div>
           )}
         </article>
@@ -84,7 +86,7 @@ export default function MyAttendance({ timeZone, today, currentMonth, current, t
               </table>
             </div>
           ) : <EmptyState title="No attendance yet">Records for this month will appear here.</EmptyState>}
-          {summary.missingPunchOut > 0 && <Message tone="warn">You have {summary.missingPunchOut} day(s) with a missing punch-out. HR will review and correct them.</Message>}
+          {summary.missingPunchOut > 0 && <Message tone="warn">You have {summary.missingPunchOut} day(s) with a missing punch-out. HR will review them, or you can <a href="#/employee/corrections">request a correction</a>.</Message>}
         </article>
       </div>
     </>

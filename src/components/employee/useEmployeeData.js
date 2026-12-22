@@ -32,7 +32,7 @@ export function useMyLeaveRequests(version = 0) {
   const load = useCallback(async () => {
     const { data, error } = await supabase
       .from('leave_requests')
-      .select('id,start_date,end_date,reason,status,reviewer_comments,reviewed_at,created_at,leave_type:leave_types(name)')
+      .select('id,start_date,end_date,reason,status,reviewer_comments,reviewed_at,created_at,document_path,leave_type:leave_types(name)')
       .order('created_at', { ascending: false })
       .limit(100)
     return error

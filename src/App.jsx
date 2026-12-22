@@ -11,8 +11,8 @@ const validPages = ['home', 'services', 'vacancies', 'network', 'about', 'fleet'
 
 // HR portal sections, served at #/admin/<section>. The recruitment dashboard
 // itself stays at #/login.
-const hrAdminPages = ['admin/hr', 'admin/employees', 'admin/attendance', 'admin/leaves', 'admin/payroll', 'admin/holidays', 'admin/settings', 'admin/reports']
-const employeePages = ['employee/login', 'employee/hr-login', 'employee/set-password', 'employee/dashboard', 'employee/attendance', 'employee/leave', 'employee/profile']
+const hrAdminPages = ['admin/hr', 'admin/employees', 'admin/attendance', 'admin/leaves', 'admin/corrections', 'admin/payroll', 'admin/announcements', 'admin/holidays', 'admin/settings', 'admin/reports']
+const employeePages = ['employee/login', 'employee/hr-login', 'employee/set-password', 'employee/dashboard', 'employee/attendance', 'employee/leave', 'employee/corrections', 'employee/profile']
 
 function getPage() {
   const params = new URLSearchParams(window.location.search)
@@ -54,7 +54,10 @@ export default function App() {
       'employee/dashboard': 'RPSL Employee — Dashboard',
       'employee/attendance': 'RPSL Employee — Attendance',
       'employee/leave': 'RPSL Employee — Leave',
+      'employee/corrections': 'RPSL Employee — Attendance Corrections',
       'employee/profile': 'RPSL Employee — Profile',
+      'admin/corrections': 'RPSL HR — Correction Requests',
+      'admin/announcements': 'RPSL HR — Announcements',
       'admin/hr': 'RPSL HR — Overview',
       'admin/employees': 'RPSL HR — Employees',
       'admin/attendance': 'RPSL HR — Attendance',
