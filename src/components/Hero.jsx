@@ -123,7 +123,7 @@ export default function Hero({ page = 'home' }) {
   }, [page])
 
   return (
-      <section className="hero" id="main">
+      <section className="hero">
         <div className="hero__media">
           <video
             ref={videoRef}

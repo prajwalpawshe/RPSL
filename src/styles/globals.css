@@ -116,3 +116,18 @@ a { color: inherit; text-decoration: none; }
     transition-duration: 0.001ms !important;
   }
 }
+
+/* App-level loading and error screens */
+.app-loading { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 100svh; background: #092734; color: rgba(255,255,255,.72); font-size: 13px; letter-spacing: .04em; }
+.app-loading span { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.2); border-top-color: #bcd4da; border-radius: 50%; animation: app-spin .8s linear infinite; }
+@keyframes app-spin { to { transform: rotate(360deg); } }
+.app-fallback { display: grid; place-items: center; min-height: 100svh; padding: 24px; background: radial-gradient(60% 50% at 30% 20%, rgba(120,183,184,.18), transparent), #092734; color: #fff; text-align: center; }
+.app-fallback > div { max-width: 440px; }
+.app-fallback p { color: #9fd8ef; font-size: 11px; letter-spacing: .2em; }
+.app-fallback h1 { margin: 10px 0; font-family: var(--font-display); font-size: clamp(28px, 4vw, 40px); letter-spacing: -.03em; }
+.app-fallback span { display: block; color: rgba(255,255,255,.72); font-size: 14px; }
+.app-fallback div div { display: flex; justify-content: center; gap: 12px; margin-top: 22px; }
+.app-fallback button, .app-fallback a { padding: 11px 20px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.app-fallback button { background: #fff; color: #092734; }
+.app-fallback a { border: 1px solid rgba(255,255,255,.35); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .app-loading span { animation-duration: 2s; } }

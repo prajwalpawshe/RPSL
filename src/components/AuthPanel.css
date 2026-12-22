@@ -310,8 +310,8 @@
 
 .emp-auth__bar { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 22px var(--gutter, 32px); }
 .emp-auth__brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; }
-.emp-auth__brand span { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(255,255,255,.4); border-radius: 10px; background: rgba(255,255,255,.1); font-family: var(--font-display); font-weight: 700; backdrop-filter: blur(6px); }
-.emp-auth__brand strong { font-family: var(--font-display); font-size: 15px; letter-spacing: .14em; }
+.emp-auth__logo { width: 26px; height: 26px; }
+.emp-auth__brand strong { font-family: var(--font-display); font-size: 19px; font-weight: 700; letter-spacing: -.03em; }
 .emp-auth__back { padding: 8px 14px; border: 1px solid var(--hair); border-radius: 999px; color: var(--ink-soft); font-size: 12px; backdrop-filter: blur(6px); transition: color .2s, border-color .2s, background .2s; }
 .emp-auth__back:hover { color: #fff; border-color: rgba(255,255,255,.4); background: rgba(255,255,255,.06); }
 
@@ -345,7 +345,7 @@
 .emp-auth .auth__submit:not(:disabled):hover span { transform: translateX(2px); }
 .emp-auth .auth__submit span { transition: transform .2s; }
 a.auth__submit { text-decoration: none; }
-.emp-auth__secure { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 16px; color: var(--ink-faint); font-size: 10.5px; }
+.emp-auth__secure { display: flex; align-items: baseline; justify-content: center; gap: 6px; text-align: center; line-height: 1.5; margin-top: 16px; color: var(--ink-faint); font-size: 10.5px; }
 .emp-auth__secure span { color: #5fd3a0; font-size: 8px; }
 .emp-auth--center { grid-template-columns: minmax(310px, 400px); justify-content: center; }
 

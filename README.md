@@ -1,19 +1,29 @@
-# React + Vite
+# RPSL website
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The public website and portals for RPSL, a maritime recruitment company:
 
-Currently, two official plugins are available:
+- **Public site:** services, vessel vacancies (live from Supabase), fleet and
+  the Bhavna assistant chatbot.
+- **Candidate portal** (`#/login`): registration, applications and documents.
+- **Recruitment admin dashboard** (`#/login`, staff roles).
+- **Employee portal** (`#/employee/login`): punch in/out, attendance, leave and
+  correction requests.
+- **HR workspace** (`#/admin/hr`): employees, attendance, leave, payroll export,
+  announcements and office settings.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Built with React 19 and Vite; Supabase provides authentication, the database
+(with row-level security), file storage and Edge Functions.
 
-## React Compiler
+## Production checklist
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- [ ] All Supabase migrations in `supabase/migrations` applied in order.
+- [ ] Edge Functions deployed (`invite-employee`, `rpsl-chat`) and their
+      secrets set (`ALLOWED_ORIGINS` = the live domain).
+- [ ] Supabase Auth → URL Configuration: site URL and redirect URLs set to the
+      live domain (including `?invite=1` and `?reset=1`).
+- [ ] `VITE_SITE_URL` set for the production build (canonical URL, sitemap).
+- [ ] HTTPS enabled on the domain.
+- [ ] First admin and HR users provisioned.
 
 ## Run locally
 
@@ -202,6 +212,14 @@ available voice depends on the visitor's device and browser.
 
 ## GitHub Pages
 
+Every push to `main` runs lint and unit tests, then builds and deploys. For a
+custom domain on GitHub Pages, set these repository **variables** (Settings →
+Secrets and variables → Actions → Variables): `VITE_BASE_PATH` = `/`,
+`VITE_SITE_URL` = `https://your-domain`, `VITE_CUSTOM_DOMAIN` =
+`your-domain`. Then add the domain under Settings → Pages and create the DNS
+records GitHub shows there. Without them the site builds for
+`https://<user>.github.io/RPSL/`.
+
 The `Deploy to GitHub Pages` workflow builds the Vite app and publishes `dist`
 whenever code is pushed to `main`. In the repository settings, enable Pages and
 select **GitHub Actions** as the build and deployment source.
@@ -227,6 +245,13 @@ to a Hostinger domain:
    Hostinger domain as described above.
 5. Apply the RMS SQL migration in the Supabase SQL Editor and provision the
    initial admin before accepting candidate registrations or documents.
+
+Before building for the domain, add `VITE_SITE_URL=https://your-domain` to
+`.env.local` so the build writes the canonical URL, `sitemap.xml` and
+`robots.txt`. The build also includes an `.htaccess` file (it starts with a
+dot, so turn on "show hidden files" in File Manager) that forces HTTPS, adds
+security headers (including a Content Security Policy that allows only this
+site, Google Fonts and Supabase), enables compression and sets caching.
 
 The portal routes use URL hashes (for example `/#/login`), so static hosting
 does not need extra route rewrite rules. Uploading the Vite `dist/` output does

@@ -1,0 +1,13 @@
+{
+  "name": "RPSL — Maritime Careers",
+  "short_name": "RPSL",
+  "description": "Maritime careers, vessel vacancies, and the RPSL candidate, employee and HR portals.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#092734",
+  "theme_color": "#092734",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

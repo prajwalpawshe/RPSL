@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { isSupabaseConfigured, setAuthPersistence, supabase } from '../../lib/supabase.js'
 import { canManageEmployees, isActiveEmployee, loadAccess } from '../../lib/employeeAccess.js'
 import { DEFAULT_TIMEZONE, errorMessage } from '../../lib/attendance.js'
-import { ArrowRight } from '../icons.jsx'
+import { ArrowRight, Logo } from '../icons.jsx'
 import '../AuthPanel.css'
 import '../attendance/attendance.css'
 
@@ -182,7 +182,7 @@ export default function EmployeeLogin({ mode, notice = '', onEmployeeSignedIn })
       <div className="emp-auth__glow" aria-hidden="true" />
 
       <header className="emp-auth__bar">
-        <a className="emp-auth__brand" href="#/home"><span>R</span><strong>RPSL</strong></a>
+        <a className="emp-auth__brand" href="#/home" aria-label="RPSL home"><Logo className="emp-auth__logo" /><strong>RPSL</strong></a>
         <a className="emp-auth__back" href="#/home">← Back to website</a>
       </header>
 
@@ -233,7 +233,7 @@ export default function EmployeeLogin({ mode, notice = '', onEmployeeSignedIn })
           </button>
         </form>
 
-        <p className="emp-auth__secure"><span aria-hidden="true">●</span> Invitation-only accounts · Encrypted sign-in with Supabase Auth</p>
+        <p className="emp-auth__secure"><span aria-hidden="true">●</span> Invitation-only accounts · Encrypted sign-in</p>
         <p className="auth__register">Candidate or recruitment admin? <a href="#/login">Use the main sign-in</a></p>
       </div>
     </section>

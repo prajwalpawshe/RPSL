@@ -428,7 +428,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
   const pageTitle = section === 'Dashboard' ? 'Recruitment overview' : section
 
   return (
-    <section className="auth auth--dashboard rms-shell" id="main">
+    <section className="auth auth--dashboard rms-shell">
       <aside className="rms-sidebar">
         <a className="rms-brand" href="#/home">
           <span className="rms-brand__mark">R</span>

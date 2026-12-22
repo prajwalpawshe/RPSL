@@ -2,10 +2,25 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>RPSL — Maritime Careers and Vessel Vacancies</title>
+    <meta name="description" content="RPSL connects seafarers with shipboard careers. Browse current vessel vacancies, apply online and track your application in the secure candidate portal." />
     <meta name="theme-color" content="#092734" />
-    <title>RPSL — Maritime Careers / Recruitment</title>
+    <meta name="color-scheme" content="dark light" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <link rel="manifest" href="%BASE_URL%site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="RPSL" />
+    <meta property="og:title" content="RPSL — Maritime Careers and Vessel Vacancies" />
+    <meta property="og:description" content="Current shipboard openings, online applications and a secure candidate portal." />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="RPSL — Maritime Careers and Vessel Vacancies" />
+    <meta name="twitter:description" content="Current shipboard openings, online applications and a secure candidate portal." />
+    <!-- canonical, og:url and structured data are added at build time from VITE_SITE_URL -->
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -14,6 +29,12 @@
     />
   </head>
   <body>
+    <noscript>
+      <div style="padding:40px 20px;font-family:system-ui,sans-serif;text-align:center;background:#092734;color:#fff;min-height:100vh">
+        <h1>RPSL — Maritime Careers</h1>
+        <p>Please enable JavaScript to browse vacancies and use the RPSL portals.</p>
+      </div>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -511,7 +511,7 @@ export default function PortalAuth() {
   }
 
   return (
-    <section className="auth" id="main">
+    <section className="auth">
       <video className="auth__video" src={terminalVideo} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
       <div className="auth__shade" />
 

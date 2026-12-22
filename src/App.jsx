@@ -1,11 +1,18 @@
+import { lazy, Suspense, useEffect, useState } from 'react'
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
-import AuthPanel from './components/PortalAuth.jsx'
-import EmployeePortal from './components/EmployeePortal.jsx'
-import EmployeeAdminPortal from './components/EmployeeAdminPortal.jsx'
-import VacancyBoard from './components/VacancyBoard.jsx'
-import { useEffect, useState } from 'react'
-import RPSLChatbot from './components/RPSLChatbot.jsx'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
+
+// Portals load on demand so the public site stays fast for visitors.
+const AuthPanel = lazy(() => import('./components/PortalAuth.jsx'))
+const EmployeePortal = lazy(() => import('./components/EmployeePortal.jsx'))
+const EmployeeAdminPortal = lazy(() => import('./components/EmployeeAdminPortal.jsx'))
+const VacancyBoard = lazy(() => import('./components/VacancyBoard.jsx'))
+const RPSLChatbot = lazy(() => import('./components/RPSLChatbot.jsx'))
+
+function PageLoading() {
+  return <div className="app-loading" role="status" aria-live="polite"><span aria-hidden="true" />Loading…</div>
+}
 
 const validPages = ['home', 'services', 'vacancies', 'network', 'about', 'fleet', 'login']
 
@@ -87,18 +94,26 @@ export default function App() {
       </a>
       <Navbar page={page} />
       <main id="main" tabIndex="-1">
-        {page === 'login'
-          ? <AuthPanel />
-          : page === 'vacancies'
-            ? <VacancyBoard />
-          : isEmployeeRoute
-            ? <EmployeePortal route={page} />
-            : isEmployeeAdminRoute
-              ? <EmployeeAdminPortal route={page} />
-              : <Hero page={page} />}
+        <ErrorBoundary key={page}>
+          <Suspense fallback={<PageLoading />}>
+            {page === 'login'
+              ? <AuthPanel />
+              : page === 'vacancies'
+                ? <VacancyBoard />
+              : isEmployeeRoute
+                ? <EmployeePortal route={page} />
+                : isEmployeeAdminRoute
+                  ? <EmployeeAdminPortal route={page} />
+                  : <Hero page={page} />}
+          </Suspense>
+        </ErrorBoundary>
       </main>
       {!isEmployeeRoute && !isEmployeeAdminRoute && page !== 'login' && (
-        <RPSLChatbot />
+        <ErrorBoundary>
+          <Suspense fallback={null}>
+            <RPSLChatbot />
+          </Suspense>
+        </ErrorBoundary>
       )}
     </>
   )

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase.js'
 import { errorMessage } from '../../lib/attendance.js'
 import { canManageEmployees, loadAccess } from '../../lib/employeeAccess.js'
-import { ArrowRight } from '../icons.jsx'
+import { ArrowRight, Logo } from '../icons.jsx'
 import '../AuthPanel.css'
 
 const video = `${import.meta.env.BASE_URL}ship-terminal.mp4`
@@ -69,7 +69,7 @@ export default function SetPassword() {
       <div className="auth__shade" />
       <div className="emp-auth__glow" aria-hidden="true" />
       <header className="emp-auth__bar">
-        <a className="emp-auth__brand" href="#/home"><span>R</span><strong>RPSL</strong></a>
+        <a className="emp-auth__brand" href="#/home" aria-label="RPSL home"><Logo className="emp-auth__logo" /><strong>RPSL</strong></a>
       </header>
 
       <div className="auth__panel emp-auth__panel">

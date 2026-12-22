@@ -28,10 +28,19 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
       - name: Build site
         run: npm run build
         env:
-          VITE_BASE_PATH: /RPSL/
+          # With a custom domain set the repository variable VITE_BASE_PATH to "/"
+          # and VITE_SITE_URL / VITE_CUSTOM_DOMAIN to the domain
+          # (Settings → Secrets and variables → Actions → Variables).
+          VITE_BASE_PATH: ${{ vars.VITE_BASE_PATH || '/RPSL/' }}
+          VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
+          VITE_CUSTOM_DOMAIN: ${{ vars.VITE_CUSTOM_DOMAIN }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
       - name: Configure GitHub Pages

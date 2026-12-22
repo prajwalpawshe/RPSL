@@ -57,15 +57,20 @@
 .nav__pill a:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
 .nav__pill a.is-active { background: rgba(255, 255, 255, 0.17); color: #fff; }
 
-.nav__chev { width: 10px; height: 10px; opacity: 0.7; }
-
 .nav__actions { display: flex; align-items: center; gap: 10px; }
 .nav__login {
-  padding: 8px 4px;
+  padding: 9px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(9, 39, 52, 0.38);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fff;
   font-size: 13px;
   font-weight: 550;
-  border-bottom: 1px solid rgba(255,255,255,.45);
+  transition: background-color 0.3s var(--ease-out), border-color 0.3s var(--ease-out);
 }
+.nav__login:hover { background: rgba(9, 39, 52, 0.6); border-color: rgba(255, 255, 255, 0.4); }
 .nav__login { white-space: nowrap; }
 @media (min-width: 940px) {
   .nav__login { margin-left: 8px; }

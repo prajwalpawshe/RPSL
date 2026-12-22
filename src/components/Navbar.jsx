@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Chevron, Close, Logo, Menu } from './icons.jsx'
+import { Close, Logo, Menu } from './icons.jsx'
 import './Navbar.css'
 
 const links = [
@@ -35,7 +35,6 @@ export default function Navbar({ page }) {
                 aria-current={page === link.route || (link.route === 'services' && page === 'vacancies') ? 'page' : undefined}
               >
                 {link.label}
-                {link.label === 'Services' && <Chevron className="nav__chev" />}
               </a>
             </li>
           ))}
