@@ -1,7 +1,7 @@
 .auth {
   position: relative;
   isolation: isolate;
-  min-height: 100svh;
+  min-height: var(--app-height);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(310px, 360px);
   align-items: center;
@@ -63,7 +63,7 @@
 .auth__preview-warning button { justify-self: start; padding: 5px 0; color: #bcd4da; font-size: 10px; font-weight: 600; }
 .nav--hidden { display: none; }
 
-.candidate-workspace { min-height: 100svh; background: #f3f5f9; color: #253248; }
+.candidate-workspace { min-height: var(--app-height); background: #f3f5f9; color: #253248; }
 .candidate-workspace__topbar { position: sticky; top: 0; z-index: 3; display: flex; min-height: 66px; align-items: center; justify-content: space-between; gap: 16px; padding: 10px clamp(16px, 5vw, 56px); border-bottom: 1px solid #e4e9f0; background: rgba(255,255,255,.96); }
 .candidate-workspace__brand { display: flex; align-items: center; gap: 10px; color: #253248; text-decoration: none; }
 .candidate-workspace__brand > span { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 10px; background: #eaf1ff; color: #3478ee; font-family: var(--font-display); font-weight: 800; }
@@ -160,7 +160,7 @@
   z-index: 2;
   display: grid;
   grid-template-columns: 210px minmax(0, 1fr);
-  min-height: calc(100svh - 120px);
+  min-height: calc(var(--app-height) - 120px);
   max-width: 1120px;
   margin: 0 auto;
   border: 1px solid rgba(255,255,255,.13);
@@ -280,7 +280,7 @@
 }
 @media (max-width: 560px) {
   .auth--dashboard { padding-inline: 8px; }
-  .dashboard { grid-template-columns: 1fr; min-height: calc(100svh - 104px); }
+  .dashboard { grid-template-columns: 1fr; min-height: calc(var(--app-height) - 104px); }
   .dashboard__rail { display: none; }
   .dashboard__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dashboard__cards article { min-height: 108px; }
@@ -295,7 +295,7 @@
   .dashboard__notification { display: none; }
   .candidate-toolbar { grid-template-columns: 1fr; }
   .candidate-filter { grid-template-columns: 1fr; }
-  .candidate-table-wrap { max-height: calc(100svh - 280px); }
+  .candidate-table-wrap { max-height: calc(var(--app-height) - 280px); }
   .candidate-drawer aside { width: 100%; padding: 18px 16px; }
 }
 

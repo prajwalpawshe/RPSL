@@ -4,8 +4,8 @@
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  height: 100svh;
-  min-height: 100svh;
+  height: var(--app-height);
+  min-height: var(--app-height);
   overflow: hidden;
   padding: clamp(76px, 8.5vh, 92px) var(--gutter) 18px;
   background: #071a24;
@@ -181,7 +181,7 @@
 @keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
 
 @media (max-width: 960px) {
-  .hero { height: auto; min-height: 100svh; }
+  .hero { height: auto; min-height: var(--app-height); }
   .hero__inner { grid-template-columns: 1fr; }
   .hero__route { display: none; }
   .hero__foot { align-items: flex-end; }
@@ -194,7 +194,7 @@
 
 @media (max-width: 600px) {
   .hero {
-    min-height: max(620px, 100svh);
+    min-height: max(620px, var(--app-height));
     padding: calc(82px + env(safe-area-inset-top)) var(--gutter) 20px;
   }
   .hero__inner { align-items: center; }
@@ -212,7 +212,7 @@
   .services, .about { padding-top: 74px; padding-bottom: 74px; }
   .section-heading { grid-template-columns: 1fr; gap: 18px; }
   .section-heading h2, .about h2 { font-size: clamp(2.55rem, 13vw, 3.8rem); }
-  .network, .fleet { min-height: min(560px, 100svh); }
+  .network, .fleet { min-height: min(560px, var(--app-height)); }
   .network__content, .fleet__content { padding: 100px var(--gutter) 72px; }
   .network h2 { font-size: clamp(3rem, 15vw, 3.7rem); }
   .network__content > p:not(.network__eyebrow) { font-size: 14px; }
@@ -241,4 +241,22 @@
   .hero__metrics span { font-size: 11px; }
   .route__vacancies > p, .route__vacancies li span, .route__vacancies-empty { font-size: 11px; }
   .route__vacancies-link { min-height: 40px; font-size: 12px; }
+}
+
+/* Phones: the hero fills the visible screen (var(--app-height) is measured
+   in src/lib/appHeight.js) and its bottom figures stay clear of the
+   floating Chat button. */
+@media (max-width: 600px) {
+  .hero {
+    min-height: max(560px, var(--app-height));
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+  .hero__metrics { padding-right: 4px; }
+}
+@media (max-width: 600px) {
+  .hero__video { object-position: 68% center; }
+  .hero__scrim {
+    background:
+      linear-gradient(180deg, rgba(4, 18, 25, 0.5) 0%, rgba(4, 18, 25, 0.18) 22%, rgba(4, 18, 25, 0.38) 48%, rgba(4, 18, 25, 0.12) 72%, rgba(4, 18, 25, 0.55) 100%);
+  }
 }

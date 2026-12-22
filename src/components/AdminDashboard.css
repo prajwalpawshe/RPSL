@@ -1,7 +1,7 @@
 .rms-shell.auth.auth--dashboard {
   display: flex;
   align-items: stretch;
-  min-height: 100svh;
+  min-height: var(--app-height);
   padding: 0;
   overflow: visible;
   background: #f3f5f9;
@@ -16,7 +16,7 @@
   z-index: 4;
   display: flex;
   width: 248px;
-  height: 100svh;
+  height: var(--app-height);
   flex: none;
   flex-direction: column;
   padding: 22px 14px 14px;
