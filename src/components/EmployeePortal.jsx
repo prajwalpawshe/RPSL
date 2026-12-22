@@ -1,185 +1,146 @@
-import { useEffect, useState } from 'react'
-import { isSupabaseConfigured, setAuthPersistence, supabase } from '../lib/supabase.js'
+import { useCallback, useEffect, useState } from 'react'
+import { isSupabaseConfigured, supabase } from '../lib/supabase.js'
+import { canManageEmployees, isActiveEmployee, loadAccess, loadOfficeSettings } from '../lib/employeeAccess.js'
+import { errorMessage } from '../lib/attendance.js'
+import EmployeeLogin from './employee/EmployeeLogin.jsx'
+import SetPassword from './employee/SetPassword.jsx'
+import EmployeeWorkspace from './employee/EmployeeWorkspace.jsx'
+import { Loading } from './attendance/AttendanceUI.jsx'
 import './EmployeePortal.css'
 
-const employeeRoutes = [
-  ['employee/dashboard', 'Dashboard'],
-  ['employee/attendance', 'Attendance'],
-  ['employee/leave', 'Leave'],
-  ['employee/profile', 'Profile'],
-]
+const loginRoutes = ['employee/login', 'employee/hr-login']
 
 export default function EmployeePortal({ route }) {
-  const [session, setSession] = useState(null)
-  const [profile, setProfile] = useState(null)
-  const [employee, setEmployee] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  // status: loading | signed-out | ready | not-employee | error
+  const [state, setState] = useState({ status: isSupabaseConfigured ? 'loading' : 'signed-out' })
 
   useEffect(() => {
     const navigation = document.querySelector('.nav')
-    if (navigation) navigation.classList.add('nav--hidden')
+    navigation?.classList.add('nav--hidden')
     return () => navigation?.classList.remove('nav--hidden')
   }, [])
 
-  useEffect(() => {
-    if (session && route === 'employee/login') {
-      window.location.hash = '#/employee/dashboard'
+  const evaluate = useCallback(async (session) => {
+    if (!session) {
+      setState({ status: 'signed-out' })
+      return null
     }
-  }, [session, route])
-
-  useEffect(() => {
-    let active = true
-    if (!supabase) {
-      setLoading(false)
-      setError('Supabase is not configured.')
-      return undefined
+    try {
+      const [{ profile, employee }, settings] = await Promise.all([
+        loadAccess(session.user.id),
+        loadOfficeSettings().catch(() => null),
+      ])
+      const next = isActiveEmployee(profile, employee)
+        ? { status: 'ready', session, profile, employee, settings }
+        : { status: 'not-employee', session, profile, employee }
+      setState(next)
+      return next
+    } catch (error) {
+      setState({ status: 'error', session, error: errorMessage(error, 'Unable to verify your employee account.') })
+      return null
     }
-    supabase.auth.getSession().then(async ({ data, error: sessionError }) => {
-      if (!active) return
-      if (sessionError) {
-        setError(sessionError.message)
-        setLoading(false)
-        return
-      }
-      if (!data.session) {
-        setSession(null)
-        setLoading(false)
-        return
-      }
-      await authorize(data.session, active)
-    }).catch((requestError) => {
-      if (active) {
-        setError(requestError instanceof Error ? requestError.message : 'Unable to restore your session.')
-        setLoading(false)
-      }
-    })
-    return () => { active = false }
   }, [])
 
-  async function authorize(currentSession, active) {
-    const { data, error: profileError } = await supabase
-      .from('profiles')
-      .select('full_name,email,role,is_active')
-      .eq('id', currentSession.user.id)
-      .maybeSingle()
-    if (!active()) return
-    if (profileError || !data) {
-      setError(profileError?.message || 'This account is not authorized for employee access.')
-      setLoading(false)
-      return
-    }
-    if (!data.is_active || data.role !== 'employee') {
-      setError('Employee access is restricted to active employee accounts.')
-      setLoading(false)
-      return
-    }
-    const { data: employeeData, error: employeeError } = await supabase
-      .from('employee_profiles')
-      .select('id,employee_code,full_name,work_email,phone,department_id,designation,joining_date,employment_status')
-      .eq('user_id', currentSession.user.id)
-      .maybeSingle()
-    if (!active()) return
-    if (employeeError) {
-      setError(employeeError.message)
-      setLoading(false)
-      return
-    }
-    if (!employeeData || employeeData.employment_status !== 'Active') {
-      setError('Your employee profile is missing or inactive. Contact HR.')
-      setLoading(false)
-      return
-    }
-    setProfile(data)
-    setEmployee(employeeData)
-    setSession(currentSession)
-    setLoading(false)
-  }
+  useEffect(() => {
+    if (!supabase) return undefined
+    let active = true
+    supabase.auth.getSession()
+      .then(({ data, error }) => {
+        if (!active) return
+        if (error) setState({ status: 'signed-out', notice: error.message })
+        else evaluate(data.session)
+      })
+      .catch((error) => { if (active) setState({ status: 'signed-out', notice: errorMessage(error) }) })
 
-  async function handleLogin(event) {
-    event.preventDefault()
-    setError('')
-    setNotice('')
-    if (!supabase) {
-      setError('Supabase is not configured.')
-      return
+    // Expired or revoked sessions: return to the sign-in page with a notice.
+    const { data: listener } = supabase.auth.onAuthStateChange((event) => {
+      if (active && event === 'SIGNED_OUT') {
+        setState((current) => (current.status === 'signed-out' ? current : { status: 'signed-out', notice: 'Your session has ended. Please sign in again.' }))
+      }
+    })
+    return () => {
+      active = false
+      listener.subscription.unsubscribe()
     }
-    const form = new FormData(event.currentTarget)
-    const email = String(form.get('email') || '').trim().toLowerCase()
-    const password = String(form.get('password') || '')
-    if (!email || !password) {
-      setError('Enter your company email and password.')
-      return
-    }
-    setBusy(true)
-    setAuthPersistence(form.get('remember') === 'on')
-    const { data, error: loginError } = await supabase.auth.signInWithPassword({ email, password })
-    setBusy(false)
-    if (loginError) {
-      setError('Unable to sign in. Check that the account is invited and confirmed.')
-      return
-    }
-    await authorize(data.session, () => true)
-  }
+  }, [evaluate])
 
-  async function handleLogout() {
-    if (supabase) await supabase.auth.signOut()
-    setSession(null)
-    setProfile(null)
-    setEmployee(null)
+  useEffect(() => {
+    if (state.status === 'ready' && route === 'employee/login') window.location.hash = '#/employee/dashboard'
+  }, [state.status, route])
+
+  async function signOut() {
+    if (supabase) await supabase.auth.signOut().catch(() => {})
+    setState({ status: 'signed-out', notice: 'You have signed out.' })
     window.location.hash = '#/employee/login'
   }
 
-  if (loading) return <section className="employee-shell"><p className="employee-state">Loading secure employee session…</p></section>
+  async function handleEmployeeSignedIn(session) {
+    const next = await evaluate(session)
+    if (next?.status === 'ready' && loginRoutes.includes(route)) window.location.hash = '#/employee/dashboard'
+    return next
+  }
 
-  if (!session || route === 'employee/login') {
+  if (route === 'employee/set-password') return <SetPassword />
+
+  if (state.status === 'loading') {
+    return <section className="emp-center att-scope"><Loading>Checking your secure session…</Loading></section>
+  }
+
+  if (loginRoutes.includes(route) || state.status === 'signed-out') {
     return (
-      <section className="employee-login">
-        <div className="employee-login__panel">
-          <a className="employee-login__brand" href="#/home"><span>R</span><strong>RPSL <small>Employee portal</small></strong></a>
-          <div className="employee-login__heading"><p>Secure employee access</p><h1>Sign in</h1></div>
-          <form onSubmit={handleLogin}>
-            <label>Company email<input name="email" type="email" autoComplete="email" placeholder="name@rpsl.com" /></label>
-            <label>Password<input name="password" type="password" autoComplete="current-password" placeholder="Enter password" /></label>
-            <label className="employee-login__remember"><input type="checkbox" name="remember" />Keep me signed in</label>
-            {error && <p className="employee-state is-error" role="alert">{error}</p>}
-            {notice && <p className="employee-state" role="status">{notice}</p>}
-            <button type="submit" disabled={busy || !isSupabaseConfigured}>{busy ? 'Signing in…' : 'Sign in securely'}</button>
-          </form>
-          <a href="#/login">Candidate or recruitment admin sign in</a>
+      <EmployeeLogin
+        mode={route === 'employee/hr-login' ? 'hr' : 'employee'}
+        notice={state.status === 'signed-out' ? state.notice : ''}
+        onEmployeeSignedIn={handleEmployeeSignedIn}
+      />
+    )
+  }
+
+  if (state.status === 'error') {
+    return (
+      <section className="emp-center att-scope">
+        <div className="emp-denied">
+          <h1>We couldn't open your workspace</h1>
+          <p>{state.error}</p>
+          <div>
+            <button type="button" className="att-btn att-btn--primary" onClick={() => evaluate(state.session)}>Try again</button>
+            <button type="button" className="att-btn att-btn--secondary" onClick={signOut}>Sign out</button>
+          </div>
         </div>
       </section>
     )
   }
 
-  const pageName = employeeRoutes.find(([path]) => path === route)?.[1] || 'Dashboard'
+  if (state.status === 'not-employee') {
+    const isHr = canManageEmployees(state.profile)
+    const exited = state.employee && state.employee.employment_status !== 'Active'
+    return (
+      <section className="emp-center att-scope">
+        <div className="emp-denied">
+          <h1>Employee access unavailable</h1>
+          <p>
+            {exited
+              ? `Your employee record is marked "${state.employee.employment_status}". Contact HR if this is wrong.`
+              : isHr
+                ? 'Your HR account does not have an employee record yet, so attendance is not available. You can still use the HR workspace.'
+                : 'This account is not registered as an RPSL employee. Employee accounts are created by HR.'}
+          </p>
+          <div>
+            {isHr && <a className="att-btn att-btn--primary" href="#/admin/hr">Open HR workspace</a>}
+            <button type="button" className="att-btn att-btn--secondary" onClick={signOut}>Sign out</button>
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   return (
-    <section className="employee-shell">
-      <aside className="employee-shell__sidebar">
-        <a className="employee-shell__brand" href="#/employee/dashboard"><span>R</span><strong>RPSL <small>Employee</small></strong></a>
-        <nav aria-label="Employee sections">
-          {employeeRoutes.map(([path, label]) => (
-            <a key={path} className={route === path ? 'is-active' : ''} href={`#/${path}`}>{label}</a>
-          ))}
-        </nav>
-        <button type="button" onClick={handleLogout}>Sign out</button>
-      </aside>
-      <main className="employee-shell__main">
-        <header><p>Employee workspace</p><h1>{pageName}</h1></header>
-        {error && <p className="employee-state is-error" role="alert">{error}</p>}
-        <section className="employee-card">
-          <p className="employee-card__eyebrow">Welcome</p>
-          <h2>{employee.full_name || profile.full_name}</h2>
-          <p>{employee.employee_code} · {employee.designation || 'Employee'}</p>
-          {route === 'employee/dashboard' && <p>Attendance and leave widgets will load from the new employee database tables.</p>}
-          {route === 'employee/attendance' && <p>Monthly attendance and punch controls are enabled after the employee database migration is applied.</p>}
-          {route === 'employee/leave' && <p>Leave requests and approvals are enabled after the employee database migration is applied.</p>}
-          {route === 'employee/profile' && <p>Official email: {employee.work_email || session.user.email}</p>}
-        </section>
-      </main>
-    </section>
+    <EmployeeWorkspace
+      route={route}
+      profile={state.profile}
+      employee={state.employee}
+      settings={state.settings}
+      onSignOut={signOut}
+    />
   )
 }

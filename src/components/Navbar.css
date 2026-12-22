@@ -66,6 +66,7 @@
   font-weight: 550;
   border-bottom: 1px solid rgba(255,255,255,.45);
 }
+.nav__login { white-space: nowrap; }
 @media (min-width: 940px) {
   .nav__login { margin-left: 8px; }
 }
@@ -121,3 +122,5 @@
   .nav__burger { width: 44px; height: 44px; }
   .nav__sheet { inset: calc(64px + env(safe-area-inset-top)) 10px auto; }
 }
+
+.nav--hidden { display: none; }

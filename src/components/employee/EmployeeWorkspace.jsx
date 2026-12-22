@@ -1,0 +1,88 @@
+import { useState } from 'react'
+import { DEFAULT_TIMEZONE, monthStart, todayInZone } from '../../lib/attendance.js'
+import { canManageEmployees } from '../../lib/employeeAccess.js'
+import { useCalendar, useNow } from './useEmployeeData.js'
+import EmployeeDashboard from './EmployeeDashboard.jsx'
+import MyAttendance from './MyAttendance.jsx'
+import MyLeave from './MyLeave.jsx'
+import MyProfile from './MyProfile.jsx'
+
+const navigation = [
+  { group: 'Overview', items: [['employee/dashboard', 'Dashboard', '▦']] },
+  { group: 'Attendance', items: [['employee/attendance', 'My Attendance', '◷'], ['employee/leave', 'Leave', '✈']] },
+  { group: 'Account', items: [['employee/profile', 'My Profile', '◉']] },
+]
+
+const titles = {
+  'employee/dashboard': 'Dashboard',
+  'employee/attendance': 'Attendance & Leave Management',
+  'employee/leave': 'Attendance & Leave Management',
+  'employee/profile': 'My Profile',
+}
+
+export default function EmployeeWorkspace({ route, profile, employee, settings, onSignOut }) {
+  const [version, setVersion] = useState(0)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const timeZone = settings?.timezone || DEFAULT_TIMEZONE
+  useNow(60000) // keeps "today" correct across midnight
+  const today = todayInZone(timeZone)
+  const currentMonth = monthStart(today)
+  const current = useCalendar(currentMonth, version)
+  const todayRow = current.days.find((day) => day.calendar_date === today) || null
+  const refresh = () => setVersion((value) => value + 1)
+  const page = titles[route] ? route : 'employee/dashboard'
+  const name = employee.full_name || profile.full_name || profile.email
+  const initials = name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()
+
+  const shared = { employee, profile, settings, timeZone, today, currentMonth, current, todayRow, version, refresh }
+
+  return (
+    <div className="emp-shell att-scope">
+      <aside className={`emp-sidebar${menuOpen ? ' is-open' : ''}`}>
+        <div className="emp-sidebar__top">
+          <a className="emp-brand" href="#/employee/dashboard"><span>R</span><strong>RPSL <small>Employee</small></strong></a>
+          <button type="button" className="emp-sidebar__toggle" aria-expanded={menuOpen} aria-label="Toggle menu" onClick={() => setMenuOpen((open) => !open)}>☰</button>
+        </div>
+        <nav aria-label="Employee sections" onClick={() => setMenuOpen(false)}>
+          {navigation.map((section) => (
+            <div key={section.group} className="emp-nav__group">
+              <p>{section.group}</p>
+              {section.items.map(([path, label, icon]) => (
+                <a key={path} href={`#/${path}`} className={page === path ? 'is-active' : ''} aria-current={page === path ? 'page' : undefined}>
+                  <span aria-hidden="true">{icon}</span>{label}
+                </a>
+              ))}
+            </div>
+          ))}
+          {canManageEmployees(profile) && (
+            <div className="emp-nav__group">
+              <p>HR</p>
+              <a href="#/admin/hr"><span aria-hidden="true">⚑</span>HR workspace</a>
+            </div>
+          )}
+        </nav>
+        <button type="button" className="emp-sidebar__signout" onClick={onSignOut}>Sign out</button>
+      </aside>
+
+      <div className="emp-main">
+        <header className="emp-topbar">
+          <span className="emp-topbar__office">{settings?.office_name || 'RPSL'} · {timeZone}</span>
+          <div className="emp-topbar__user">
+            <span aria-hidden="true">{initials}</span>
+            <div><strong>{name}</strong><small>{employee.employee_code} · {employee.designation || 'Employee'}</small></div>
+          </div>
+        </header>
+        <div className="emp-content">
+          <header className="emp-heading">
+            <h1>{titles[page]}</h1>
+            <p>{page === 'employee/dashboard' ? `Welcome back, ${name.split(' ')[0]}.` : page === 'employee/profile' ? 'Your employee details.' : 'Track your attendance and manage leave requests.'}</p>
+          </header>
+          {page === 'employee/dashboard' && <EmployeeDashboard {...shared} />}
+          {page === 'employee/attendance' && <MyAttendance {...shared} />}
+          {page === 'employee/leave' && <MyLeave {...shared} />}
+          {page === 'employee/profile' && <MyProfile {...shared} />}
+        </div>
+      </div>
+    </div>
+  )
+}

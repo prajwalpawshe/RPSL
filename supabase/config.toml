@@ -1,0 +1,6 @@
+[functions.rpsl-chat]
+verify_jwt = false
+
+# Only signed-in users can reach this function; it then checks HR permission.
+[functions.invite-employee]
+verify_jwt = true

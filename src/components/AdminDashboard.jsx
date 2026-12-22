@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
+import { HR_ROLES } from '../lib/employeeAccess.js'
+import HRWorkspace, { HR_SECTIONS } from './hr/HRWorkspace.jsx'
 import './AdminDashboard.css'
 
 const stages = ['New Application', 'Under Review', 'Documents Pending', 'Documents Verified', 'Shortlisted', 'Interview Scheduled', 'Selected', 'Rejected', 'On Hold']
@@ -35,6 +37,11 @@ const sidebarItems = [
   { label: 'Settings', icon: 'settings', group: 'Account' },
   { label: 'My Profile', icon: 'users', group: 'Account' },
 ]
+
+// HR group: employees, attendance and payroll. Shown to HR/admin roles only;
+// the database enforces the same rule. Also available standalone at #/admin/hr.
+const hrIcons = { overview: 'grid', employees: 'users', attendance: 'clock', leaves: 'clipboard', payroll: 'chart', holidays: 'check', settings: 'settings' }
+const hrItems = HR_SECTIONS.map(([key, label]) => ({ label: key === 'overview' ? 'HR Overview' : label, icon: hrIcons[key], group: 'HR', hrKey: key }))
 
 const iconPaths = {
   grid: <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></>,
@@ -86,7 +93,7 @@ function downloadCsv(rows, filename) {
   URL.revokeObjectURL(link.href)
 }
 
-export default function AdminDashboard({ user, previewMode = false, onLogout, authError = '' }) {
+export default function AdminDashboard({ user, role = null, previewMode = false, onLogout, authError = '' }) {
   const [section, setSection] = useState('Dashboard')
   const [candidates, setCandidates] = useState(previewMode ? demoCandidates.map(normalizeCandidate) : [])
   const [vacancies, setVacancies] = useState(previewMode ? demoVacancies : [])
@@ -202,7 +209,12 @@ export default function AdminDashboard({ user, previewMode = false, onLogout, au
   const countStage = (stage) => applications.filter((candidate) => candidate.stage === stage).length
   const totalCandidates = candidates.length
   const activeVacancies = vacancies.filter((vacancy) => vacancy.status === 'Open').length
-  const navGroups = [...new Set(sidebarItems.map((item) => item.group))]
+  const showHr = previewMode || HR_ROLES.includes(role)
+  const navItems = showHr
+    ? [...sidebarItems.filter((item) => item.group !== 'Account'), ...hrItems, ...sidebarItems.filter((item) => item.group === 'Account')]
+    : sidebarItems
+  const hrSection = showHr ? hrItems.find((item) => item.label === section)?.hrKey : undefined
+  const navGroups = [...new Set(navItems.map((item) => item.group))]
   const moduleLoading = !previewMode
     && !moduleErrors[section]
     && !Object.prototype.hasOwnProperty.call(moduleRecords, section)
@@ -427,7 +439,7 @@ export default function AdminDashboard({ user, previewMode = false, onLogout, au
           {navGroups.map((group) => (
             <div className="rms-navigation__group" key={group}>
               <p>{group}</p>
-              {sidebarItems.filter((item) => item.group === group).map((item) => (
+              {navItems.filter((item) => item.group === group).map((item) => (
                 <button key={item.label} className={section === item.label ? 'is-active' : ''} type="button" title={item.label} aria-label={item.label} onClick={() => setSection(item.label)}>
                   <Icon name={item.icon} /><span>{item.label}</span>
                 </button>
@@ -455,10 +467,11 @@ export default function AdminDashboard({ user, previewMode = false, onLogout, au
         <main className="rms-content">
           {authError && <div className="rms-alert" role="alert">{authError}<button type="button" onClick={onLogout}>Retry sign out</button></div>}
           <div className="rms-page-heading">
-            <div><p>Good morning, {user?.user_metadata?.full_name?.split(' ')[0] || 'Admin'}</p><h1>{pageTitle}</h1><span>Here’s what’s happening with your recruitment today.</span></div>
+            <div><p>Good morning, {user?.user_metadata?.full_name?.split(' ')[0] || 'Admin'}</p><h1>{pageTitle}</h1><span>{hrSection ? HR_SECTIONS.find(([key]) => key === hrSection)[2] : 'Here’s what’s happening with your recruitment today.'}</span></div>
             <div className="rms-page-heading__actions">
               {previewMode && <span className="rms-preview-badge">Sample preview</span>}
-              <button className="rms-button rms-button--primary" type="button" onClick={() => section === 'Vacancy Management' ? setShowVacancyForm(true) : ['CV Management', 'Document Management', 'Selfie / Photo Gallery'].includes(section) ? setShowUploadForm(true) : setSection('Candidate Management')}>＋ {section === 'Vacancy Management' ? 'Create vacancy' : ['CV Management', 'Document Management', 'Selfie / Photo Gallery'].includes(section) ? 'Upload file' : 'View candidates'}</button>
+              {hrSection && <a className="rms-button rms-button--secondary" href={hrSection === 'overview' ? '#/admin/hr' : `#/admin/${hrSection}`}>Open HR workspace ↗</a>}
+              {!hrSection && <button className="rms-button rms-button--primary" type="button" onClick={() => section === 'Vacancy Management' ? setShowVacancyForm(true) : ['CV Management', 'Document Management', 'Selfie / Photo Gallery'].includes(section) ? setShowUploadForm(true) : setSection('Candidate Management')}>＋ {section === 'Vacancy Management' ? 'Create vacancy' : ['CV Management', 'Document Management', 'Selfie / Photo Gallery'].includes(section) ? 'Upload file' : 'View candidates'}</button>}
             </div>
           </div>
 
@@ -526,7 +539,15 @@ export default function AdminDashboard({ user, previewMode = false, onLogout, au
             </section>
           )}
 
-          {!['Dashboard', 'Candidate Management', 'Applications', 'Vacancy Management'].includes(section) && (
+          {hrSection && (
+            <HRWorkspace
+              section={hrSection}
+              previewMode={previewMode}
+              onNavigate={(key) => setSection(hrItems.find((item) => item.hrKey === key).label)}
+            />
+          )}
+
+          {!hrSection && !['Dashboard', 'Candidate Management', 'Applications', 'Vacancy Management'].includes(section) && (
             <ModuleView section={section} previewMode={previewMode} rows={moduleRecords[section] || []} error={moduleErrors[section] || ''} loading={moduleLoading} onOpenFile={openPrivateFile} onVerify={updateDocumentVerification} onUpload={() => setShowUploadForm(true)} candidates={candidates} countStage={countStage} />
           )}
         </main>

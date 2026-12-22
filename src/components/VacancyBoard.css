@@ -1,0 +1,129 @@
+.vacancy-board {
+  padding: 88px var(--gutter);
+  color: #092734;
+  background: #f2f0ea;
+}
+
+.vacancy-board__inner { max-width: 1280px; margin: 0 auto; }
+.vacancy-board__heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 36px;
+}
+.vacancy-board__eyebrow {
+  margin-bottom: 12px;
+  color: #55747b;
+  font-size: 11px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.vacancy-board__heading h2 {
+  font-family: var(--font-display);
+  font-size: clamp(2.7rem, 5vw, 4.7rem);
+  line-height: .96;
+  letter-spacing: -.045em;
+}
+.vacancy-board__heading h2 em {
+  color: #55747b;
+  font-family: var(--font-italic);
+  font-weight: 400;
+}
+.vacancy-board__heading > div > p:last-child {
+  margin-top: 14px;
+  color: #5c7074;
+  font-size: 14px;
+}
+.vacancy-board__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(9,39,52,.35);
+  color: #092734;
+  font-size: 13px;
+  font-weight: 600;
+}
+.vacancy-board__all span { font-size: 18px; }
+.vacancy-board__message {
+  padding: 24px;
+  border: 1px solid rgba(9,39,52,.15);
+  border-radius: 12px;
+  color: #476269;
+  background: rgba(255,255,255,.48);
+}
+.vacancy-board__message.is-error { color: #9c3025; }
+.vacancy-board__list { display: grid; gap: 14px; }
+.vacancy-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 28px;
+  padding: 24px 28px;
+  border: 1px solid rgba(9,39,52,.14);
+  border-radius: 14px;
+  background: rgba(255,255,255,.62);
+}
+.vacancy-card__topline {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #688087;
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.vacancy-card h3 {
+  align-self: end;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+  letter-spacing: -.025em;
+}
+.vacancy-card__department { grid-column: 1; color: #5c7074; font-size: 13px; }
+.vacancy-card__description {
+  grid-column: 1;
+  max-width: 760px;
+  color: #5c7074;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.vacancy-card dl {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 34px;
+  margin-top: 8px;
+}
+.vacancy-card dl div { display: grid; gap: 2px; }
+.vacancy-card dt { color: #688087; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+.vacancy-card dd { color: #092734; font-size: 12px; font-weight: 600; }
+.vacancy-card__apply {
+  grid-column: 2;
+  grid-row: 2 / span 4;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  color: #fff;
+  background: #14515d;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.vacancy-card__apply:hover { background: #0b3741; }
+
+@media (max-width: 640px) {
+  .vacancy-board { padding-top: 68px; padding-bottom: 68px; }
+  .vacancy-board__heading { align-items: start; flex-direction: column; }
+  .vacancy-card { grid-template-columns: 1fr; gap: 9px; padding: 20px; }
+  .vacancy-card__topline { grid-column: 1; font-size: 9px; }
+  .vacancy-card__department,
+  .vacancy-card__description,
+  .vacancy-card dl,
+  .vacancy-card__apply { grid-column: 1; }
+  .vacancy-card__apply { grid-row: auto; justify-self: start; margin-top: 8px; }
+}

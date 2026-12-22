@@ -75,6 +75,84 @@ Storage policies. The migration deliberately prevents candidate accounts from
 assigning themselves staff roles, writing verification decisions, or accessing
 other candidates' private files.
 
+### Employee attendance and HR portal
+
+Office employees punch in/out, view their attendance calendar and apply for
+leave at `#/employee/login` (the **Employee login** button in the site header).
+HR and company admins use the **HR** tab on the same page, which opens the HR
+workspace at `#/admin/hr`. The same HR screens also appear as an **HR** group in
+the recruitment admin dashboard for HR/admin roles.
+
+Setup, after steps 1–3 above:
+
+1. Run, in order,
+   [`20261211020000_employee_portal.sql`](./supabase/migrations/20261211020000_employee_portal.sql) and
+   [`20261222000000_employee_attendance_hr.sql`](./supabase/migrations/20261222000000_employee_attendance_hr.sql).
+   The second migration also stops the `employee` role from reading candidate
+   records, and removes HR's direct write access to attendance and leave tables
+   so every change goes through audited database functions.
+2. Deploy the invitation function. It is the only code that uses the
+   service-role key, and it runs on Supabase, never in the browser:
+
+   ```sh
+   supabase secrets set ALLOWED_ORIGINS=https://your-production-domain --project-ref your-project-ref
+   supabase functions deploy invite-employee --project-ref your-project-ref
+   ```
+
+   `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are
+   provided to Edge Functions by Supabase automatically.
+3. Make sure the allowed redirect URLs from step 4 cover `?invite=1` and
+   `?reset=1` on every deployed domain.
+4. Give the first HR user access (replace the email). Use an existing staff
+   account, or invite one in Supabase Auth first:
+
+   ```sql
+   update public.profiles set role = 'hr_admin'
+   where email = 'hr@your-company.example';
+   ```
+
+   HR roles are `super_admin`, `admin`, `company_admin`, `hr_admin` and
+   `hr_manager`. To let an HR user punch attendance too, add them as an employee
+   from **HR → Employees**; their HR role is kept.
+5. In **HR → Office Settings**, confirm the timezone, office hours, late grace,
+   break deduction, half-day threshold and weekly offs, and add departments,
+   leave types and holidays.
+
+Employees are added only from **HR → Employees → Add employee**, which emails
+an invitation. There is no employee self-registration. Punch times are taken
+from the database clock, not the employee's device. A missing punch-out is
+flagged for HR, and corrections require a reason and keep the original values.
+
+The **Payroll** screen exports monthly attendance totals (present, late, half
+days, leave, absent, missing punch-outs, worked time). It does not calculate
+salary. Leave balances are not shown until an accrual policy is configured.
+
+To check the database rules on a **staging** project, run
+[`supabase/tests/employee_portal_rls.sql`](./supabase/tests/employee_portal_rls.sql)
+in the SQL Editor. It creates test users inside a transaction, rolls everything
+back, and ends with `ALL EMPLOYEE PORTAL TESTS PASSED`. Do not run it on
+production.
+
+### Bhavna chatbot
+
+The public website includes Bhavna, an AI recruitment assistant. To enable chat,
+set `OPENAI_API_KEY` as a Supabase Edge Function secret and deploy the function:
+
+```sh
+supabase secrets set OPENAI_API_KEY=your-openai-api-key --project-ref your-project-ref
+supabase functions deploy rpsl-chat --project-ref your-project-ref
+```
+
+The function reads public openings from the existing `vacancies` table. Its
+default OpenAI model is `gpt-4o-mini`; set the optional `OPENAI_MODEL` secret to
+use another supported model. The OpenAI key must remain a server-side secret.
+The function CORS allowlist includes the GitHub Pages site and local Vite
+development origins. Add the exact production origin to
+`supabase/functions/rpsl-chat/index.ts` before deploying to another domain.
+
+Bhavna's **Listen** buttons use the browser's built-in speech synthesis. The
+available voice depends on the visitor's device and browser.
+
 ### Before using real candidate data
 
 - Apply the migration to a non-production project first and test each role with

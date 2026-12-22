@@ -3,15 +3,26 @@ import Hero from './components/Hero.jsx'
 import AuthPanel from './components/PortalAuth.jsx'
 import EmployeePortal from './components/EmployeePortal.jsx'
 import EmployeeAdminPortal from './components/EmployeeAdminPortal.jsx'
+import VacancyBoard from './components/VacancyBoard.jsx'
 import { useEffect, useState } from 'react'
+import RPSLChatbot from './components/RPSLChatbot.jsx'
 
-const validPages = ['home', 'services', 'network', 'about', 'fleet', 'login']
+const validPages = ['home', 'services', 'vacancies', 'network', 'about', 'fleet', 'login']
+
+// HR portal sections, served at #/admin/<section>. The recruitment dashboard
+// itself stays at #/login.
+const hrAdminPages = ['admin/hr', 'admin/employees', 'admin/attendance', 'admin/leaves', 'admin/payroll', 'admin/holidays', 'admin/settings', 'admin/reports']
+const employeePages = ['employee/login', 'employee/hr-login', 'employee/set-password', 'employee/dashboard', 'employee/attendance', 'employee/leave', 'employee/profile']
 
 function getPage() {
+  const params = new URLSearchParams(window.location.search)
   const hash = window.location.hash.toLowerCase()
-  if (new URLSearchParams(window.location.search).has('reset') || hash.includes('type=recovery')) return 'login'
-  const route = window.location.hash.replace(/^#\/?/, '')
-  if (route.startsWith('employee/') || route.startsWith('admin/employees') || route.startsWith('admin/attendance') || route.startsWith('admin/leaves') || route.startsWith('admin/holidays') || route.startsWith('admin/reports')) return route
+  // Invitation links land on ?invite=1 with the Supabase tokens in the hash.
+  if (params.has('invite') || hash.includes('type=invite')) return 'employee/set-password'
+  if (params.has('reset') || hash.includes('type=recovery')) return 'login'
+  const route = window.location.hash.replace(/^#\/?/, '').toLowerCase()
+  if (route.startsWith('employee/')) return employeePages.includes(route) ? route : 'employee/login'
+  if (hrAdminPages.includes(route)) return route
   return validPages.includes(route) ? route : 'home'
 }
 
@@ -32,30 +43,32 @@ export default function App() {
     const titles = {
       home: 'RPSL — Maritime Careers and Vessel Vacancies',
       services: 'RPSL Vacancies — Current Shipboard Openings',
+      vacancies: 'RPSL Vacancies — All Open Shipboard Roles',
       network: 'RPSL Careers — GP Rating',
       about: 'RPSL Careers — Open CDC Candidates',
       fleet: 'RPSL — Our Managed Vessels',
       login: 'RPSL Portal — Secure Sign In',
       'employee/login': 'RPSL Employee — Sign In',
+      'employee/hr-login': 'RPSL HR — Sign In',
+      'employee/set-password': 'RPSL Employee — Set Password',
       'employee/dashboard': 'RPSL Employee — Dashboard',
       'employee/attendance': 'RPSL Employee — Attendance',
       'employee/leave': 'RPSL Employee — Leave',
       'employee/profile': 'RPSL Employee — Profile',
-      'admin/employees': 'RPSL Admin — Employee Management',
-      'admin/attendance': 'RPSL Admin — Attendance',
-      'admin/leaves': 'RPSL Admin — Leave Requests',
-      'admin/holidays': 'RPSL Admin — Holidays',
-      'admin/reports': 'RPSL Admin — Reports',
+      'admin/hr': 'RPSL HR — Overview',
+      'admin/employees': 'RPSL HR — Employees',
+      'admin/attendance': 'RPSL HR — Attendance',
+      'admin/leaves': 'RPSL HR — Leave Requests',
+      'admin/payroll': 'RPSL HR — Payroll',
+      'admin/holidays': 'RPSL HR — Holidays',
+      'admin/settings': 'RPSL HR — Office Settings',
+      'admin/reports': 'RPSL HR — Payroll',
     }
-    document.title = titles[page]
+    document.title = titles[page] || titles.home
   }, [page])
 
   const isEmployeeRoute = page.startsWith('employee/')
-  const isEmployeeAdminRoute = page.startsWith('admin/employees')
-    || page.startsWith('admin/attendance')
-    || page.startsWith('admin/leaves')
-    || page.startsWith('admin/holidays')
-    || page.startsWith('admin/reports')
+  const isEmployeeAdminRoute = hrAdminPages.includes(page)
 
   return (
     <>
@@ -73,12 +86,17 @@ export default function App() {
       <main id="main" tabIndex="-1">
         {page === 'login'
           ? <AuthPanel />
+          : page === 'vacancies'
+            ? <VacancyBoard />
           : isEmployeeRoute
             ? <EmployeePortal route={page} />
             : isEmployeeAdminRoute
               ? <EmployeeAdminPortal route={page} />
               : <Hero page={page} />}
       </main>
+      {!isEmployeeRoute && !isEmployeeAdminRoute && page !== 'login' && (
+        <RPSLChatbot />
+      )}
     </>
   )
 }

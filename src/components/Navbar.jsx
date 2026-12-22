@@ -30,9 +30,9 @@ export default function Navbar({ page }) {
           {links.map((link) => (
             <li key={link.label}>
               <a
-                className={page === link.route ? 'is-active' : ''}
+                className={page === link.route || (link.route === 'services' && page === 'vacancies') ? 'is-active' : ''}
                 href={link.href}
-                aria-current={page === link.route ? 'page' : undefined}
+                aria-current={page === link.route || (link.route === 'services' && page === 'vacancies') ? 'page' : undefined}
               >
                 {link.label}
                 {link.label === 'Services' && <Chevron className="nav__chev" />}
@@ -43,8 +43,9 @@ export default function Navbar({ page }) {
       </nav>
 
       <div className="nav__actions">
+        <a className="nav__login" href="#/employee/login">Employee login</a>
         <a className="nav__login" href="#/login">Sign in</a>
-        <a className="btn btn--light nav__cta" href="#/services">View Vacancies</a>
+        <a className="btn btn--light nav__cta" href="#/vacancies">View Vacancies</a>
         <button
           className="nav__burger"
           type="button"
@@ -62,9 +63,9 @@ export default function Navbar({ page }) {
             {links.map((link) => (
               <li key={link.label}>
                 <a
-                  className={page === link.route ? 'is-active' : ''}
+                  className={page === link.route || (link.route === 'services' && page === 'vacancies') ? 'is-active' : ''}
                   href={link.href}
-                  aria-current={page === link.route ? 'page' : undefined}
+                  aria-current={page === link.route || (link.route === 'services' && page === 'vacancies') ? 'page' : undefined}
                   onClick={() => setOpen(false)}
                 >
                   {link.label}
@@ -72,10 +73,11 @@ export default function Navbar({ page }) {
               </li>
             ))}
           </ul>
-          <a className="btn btn--flame nav__sheet-cta" href="#/services" onClick={() => setOpen(false)}>
+          <a className="btn btn--flame nav__sheet-cta" href="#/vacancies" onClick={() => setOpen(false)}>
             View Vacancies
           </a>
           <a className="nav__sheet-login" href="#/login" onClick={() => setOpen(false)}>Candidate or Admin sign in</a>
+          <a className="nav__sheet-login" href="#/employee/login" onClick={() => setOpen(false)}>Employee or HR sign in</a>
         </div>
       )}
     </header>

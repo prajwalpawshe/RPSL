@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Globe } from './icons.jsx'
+import { supabase } from '../lib/supabase.js'
 import './Hero.css'
 
 const assetUrl = (path) => `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`
@@ -65,7 +66,46 @@ const pageContent = {
 export default function Hero({ page = 'home' }) {
   const videoRef = useRef(null)
   const [ready, setReady] = useState(false)
+  const [vacancies, setVacancies] = useState([])
+  const [vacancyError, setVacancyError] = useState('')
   const content = pageContent[page] || pageContent.home
+
+  useEffect(() => {
+    if (page !== 'services') return undefined
+
+    let active = true
+    async function loadVacancies() {
+      if (!supabase) {
+        setVacancyError('Vacancies are unavailable because Supabase is not configured.')
+        return
+      }
+
+      const { data, error } = await supabase
+        .from('vacancies')
+        .select('id,job_title,department,location,openings,created_at')
+        .eq('status', 'Open')
+        .order('created_at', { ascending: false })
+        .limit(3)
+
+      if (!active) return
+      if (error) {
+        setVacancyError(`Unable to load current vacancies: ${error.message}`)
+        return
+      }
+      setVacancyError('')
+      setVacancies(data || [])
+    }
+
+    loadVacancies()
+    const channel = supabase?.channel('public-current-vacancies')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'vacancies' }, loadVacancies)
+      .subscribe()
+
+    return () => {
+      active = false
+      if (channel) supabase.removeChannel(channel)
+    }
+  }, [page])
 
   useEffect(() => {
     const video = videoRef.current
@@ -116,7 +156,7 @@ export default function Hero({ page = 'home' }) {
             </p>
 
             <div className="hero__cta">
-              <a className="btn btn--flame hero__go" href="#/services">
+              <a className="btn btn--flame hero__go" href={page === 'services' ? '#/vacancies' : '#/services'}>
                 {content.cta}
                 <span className="hero__go-dot" aria-hidden="true"><ArrowRight /></span>
               </a>
@@ -134,6 +174,26 @@ export default function Hero({ page = 'home' }) {
               <span>{content.voyage}</span>
               <strong>68% complete</strong>
             </div>
+            {page === 'services' && (
+              <div className="route__vacancies">
+                <p>Latest open vacancies</p>
+                {vacancyError
+                  ? <span className="route__vacancies-empty" role="alert">{vacancyError}</span>
+                  : vacancies.length
+                    ? <ul>
+                      {vacancies.map((vacancy) => (
+                        <li key={vacancy.id}>
+                          <a href="#/vacancies">
+                            <strong>{vacancy.job_title}</strong>
+                            <span>{vacancy.department} · {vacancy.location || 'Location to be confirmed'} · {vacancy.openings} opening{vacancy.openings === 1 ? '' : 's'}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                    : <span className="route__vacancies-empty">Opening vacancy soon</span>}
+                <a className="route__vacancies-link" href="#/vacancies">View all vacancies <ArrowRight /></a>
+              </div>
+            )}
           </aside>
         </div>
 

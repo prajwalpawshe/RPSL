@@ -272,7 +272,7 @@ export default function PortalAuth() {
 
   useEffect(() => {
     if (mode !== 'register' || !supabase) return
-    supabase.from('vacancies').select('id,job_title,location').eq('status', 'Open').order('job_title')
+    supabase.from('vacancies').select('id,job_title,location').eq('status', 'Open').order('created_at', { ascending: false })
       .then(({ data, error: vacancyError }) => {
         if (vacancyError) setError(`Unable to load open vacancies: ${vacancyError.message}`)
         else setVacancies(data || [])
@@ -310,6 +310,14 @@ export default function PortalAuth() {
     }
 
     const isStaff = staffRoles.includes(data.role)
+    // Office employees use the employee portal, not the candidate workspace.
+    if (data.role === 'employee') {
+      if (requestedRole === null) {
+        window.location.hash = '#/employee/dashboard'
+        return false
+      }
+      return rejectSession('Office employees sign in with the Employee login button.', isActive)
+    }
     if ((requestedRole === 'admin' && !isStaff) || (requestedRole === 'candidate' && data.role !== 'candidate')) {
       return rejectSession('This account does not have permission to access that portal.', isActive)
     }
@@ -353,6 +361,13 @@ export default function PortalAuth() {
       setBusy(false)
       if (updateError) setError(updateError.message)
       else {
+        // Reset links sent from the employee or HR sign-in page return there.
+        const portal = new URLSearchParams(window.location.search).get('portal')
+        if (portal === 'employee' || portal === 'hr') {
+          window.history.replaceState({}, document.title, window.location.pathname)
+          window.location.hash = portal === 'hr' ? '#/employee/hr-login' : '#/employee/login'
+          return
+        }
         setMode('login')
         setNotice('Password updated. Sign in with your new password.')
         window.history.replaceState({}, document.title, `${window.location.pathname}#/login`)
@@ -488,7 +503,7 @@ export default function PortalAuth() {
     const currentUser = previewMode
       ? { email: 'preview@rpsl.example', user_metadata: { full_name: 'Admin' } }
       : { ...session.user, user_metadata: { ...session.user.user_metadata, full_name: profile.full_name } }
-    return <AdminDashboard user={currentUser} previewMode={previewMode} onLogout={handleLogout} authError={error} />
+    return <AdminDashboard user={currentUser} role={previewMode ? null : profile.role} previewMode={previewMode} onLogout={handleLogout} authError={error} />
   }
 
   if (session && profile && role === 'candidate') {

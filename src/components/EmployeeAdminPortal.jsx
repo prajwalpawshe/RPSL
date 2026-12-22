@@ -1,89 +1,160 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase.js'
+import { isSupabaseConfigured, supabase } from '../lib/supabase.js'
+import { canManageEmployees, isActiveEmployee, loadAccess, RECRUITMENT_STAFF_ROLES } from '../lib/employeeAccess.js'
+import { errorMessage } from '../lib/attendance.js'
+import { Loading } from './attendance/AttendanceUI.jsx'
+import HRWorkspace, { HR_SECTIONS } from './hr/HRWorkspace.jsx'
 import './EmployeePortal.css'
 
-const adminSections = [
-  ['admin/employees', 'Employee Overview'],
-  ['admin/attendance', 'Attendance Management'],
-  ['admin/leaves', 'Leave Requests'],
-  ['admin/holidays', 'Holidays'],
-  ['admin/reports', 'Attendance Reports'],
-]
+const icons = { overview: '▦', employees: '◉', attendance: '◷', leaves: '✈', payroll: '₹', holidays: '☀', settings: '⚙' }
 
+// #/admin/hr is the overview; every other section is #/admin/<key>.
+// #/admin/reports is the old name for payroll.
+function sectionFromRoute(route) {
+  const key = route.replace(/^admin\//, '')
+  if (key === 'hr') return 'overview'
+  if (key === 'reports') return 'payroll'
+  return HR_SECTIONS.some(([section]) => section === key) ? key : 'overview'
+}
+
+function hrHref(section) {
+  return section === 'overview' ? '#/admin/hr' : `#/admin/${section}`
+}
+
+// Standalone HR portal. Signed in through the HR tab on the employee login page.
 export default function EmployeeAdminPortal({ route }) {
-  const [loading, setLoading] = useState(true)
-  const [authorized, setAuthorized] = useState(false)
-  const [error, setError] = useState('')
+  const [state, setState] = useState({ status: isSupabaseConfigured ? 'loading' : 'unconfigured' })
+  const [menuOpen, setMenuOpen] = useState(false)
+  const section = sectionFromRoute(route)
 
   useEffect(() => {
     const navigation = document.querySelector('.nav')
-    if (navigation) navigation.classList.add('nav--hidden')
+    navigation?.classList.add('nav--hidden')
     return () => navigation?.classList.remove('nav--hidden')
   }, [])
 
   useEffect(() => {
+    if (!supabase) return undefined
     let active = true
-    async function authorize() {
-      if (!supabase) {
-        setError('Supabase is not configured.')
-        setLoading(false)
+    async function authorize(session) {
+      if (!session) {
+        if (active) setState({ status: 'signed-out' })
         return
       }
-      const { data: sessionData } = await supabase.auth.getSession()
-      const currentSession = sessionData?.session
-      if (!currentSession) {
-        setError('Sign in as an HR or company administrator.')
-        setLoading(false)
-        return
+      try {
+        const { profile, employee } = await loadAccess(session.user.id)
+        if (!active) return
+        setState(canManageEmployees(profile)
+          ? { status: 'ready', profile, employee }
+          : { status: 'denied', profile, employee })
+      } catch (error) {
+        if (active) setState({ status: 'error', error: errorMessage(error, 'Unable to verify HR access.') })
       }
-      const { data, error: profileError } = await supabase
-        .from('profiles')
-        .select('role,is_active')
-        .eq('id', currentSession.user.id)
-        .maybeSingle()
-      if (!active) return
-      if (profileError || !data || !data.is_active || !['super_admin', 'admin', 'hr_admin', 'company_admin'].includes(data.role)) {
-        setError(profileError?.message || 'This account does not have employee-management permission.')
-        setLoading(false)
-        return
-      }
-      setAuthorized(true)
-      setLoading(false)
     }
-    authorize()
-    return () => { active = false }
+    supabase.auth.getSession().then(({ data }) => authorize(data.session)).catch((error) => {
+      if (active) setState({ status: 'error', error: errorMessage(error) })
+    })
+    const { data: listener } = supabase.auth.onAuthStateChange((event) => {
+      if (active && event === 'SIGNED_OUT') setState({ status: 'signed-out' })
+    })
+    return () => {
+      active = false
+      listener.subscription.unsubscribe()
+    }
   }, [])
 
-  if (loading) return <section className="employee-shell"><p className="employee-state">Checking employee-admin permission…</p></section>
+  // Signed-out visitors go to the HR tab of the employee sign-in page.
+  useEffect(() => {
+    if (state.status === 'signed-out') window.location.hash = '#/employee/hr-login'
+  }, [state.status])
 
-  if (!authorized) return (
-    <section className="employee-shell">
-      <div className="employee-card">
-        <h1>Unauthorized</h1>
-        <p className="employee-state is-error" role="alert">{error}</p>
-        <a href="#/login">Return to recruitment admin sign in</a>
-      </div>
-    </section>
-  )
+  async function signOut() {
+    await supabase?.auth.signOut().catch(() => {})
+    window.location.hash = '#/employee/hr-login'
+  }
 
-  const title = adminSections.find(([path]) => route.startsWith(path))?.[1] || 'Employee Management'
+  if (state.status === 'unconfigured') {
+    return <Notice title="HR workspace unavailable" text="Supabase is not configured for this site." />
+  }
+  if (state.status === 'loading' || state.status === 'signed-out') {
+    return <section className="emp-center att-scope"><Loading>Checking HR access…</Loading></section>
+  }
+  if (state.status === 'error') {
+    return <Notice title="We couldn't open the HR workspace" text={state.error} onSignOut={signOut} />
+  }
+  if (state.status === 'denied') {
+    return (
+      <Notice
+        title="HR access required"
+        text="This account does not have HR or company-admin permission. Access is granted by an administrator."
+        onSignOut={signOut}
+        link={isActiveEmployee(state.profile, state.employee) ? ['#/employee/dashboard', 'Go to my employee dashboard'] : null}
+      />
+    )
+  }
+
+  const { profile, employee } = state
+  const name = profile.full_name || profile.email
+  const initials = name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()
+  const [, title, description] = HR_SECTIONS.find(([key]) => key === section)
+
   return (
-    <section className="employee-admin">
-      <aside>
-        <a className="employee-shell__brand" href="#/admin/employees"><span>R</span><strong>RPSL <small>Staff admin</small></strong></a>
-        <nav aria-label="Employee administration">
-          {adminSections.map(([path, label]) => (
-            <a key={path} className={route.startsWith(path) ? 'is-active' : ''} href={`#/${path}`}>{label}</a>
-          ))}
+    <div className="emp-shell hr-portal att-scope">
+      <aside className={`emp-sidebar${menuOpen ? ' is-open' : ''}`}>
+        <div className="emp-sidebar__top">
+          <a className="emp-brand" href="#/admin/hr"><span>R</span><strong>RPSL <small>HR workspace</small></strong></a>
+          <button type="button" className="emp-sidebar__toggle" aria-expanded={menuOpen} aria-label="Toggle menu" onClick={() => setMenuOpen((open) => !open)}>☰</button>
+        </div>
+        <nav aria-label="HR sections" onClick={() => setMenuOpen(false)}>
+          <div className="emp-nav__group">
+            <p>HR</p>
+            {HR_SECTIONS.map(([key, label]) => (
+              <a key={key} href={hrHref(key)} className={section === key ? 'is-active' : ''} aria-current={section === key ? 'page' : undefined}>
+                <span aria-hidden="true">{icons[key]}</span>{label}
+              </a>
+            ))}
+          </div>
+          <div className="emp-nav__group">
+            <p>Switch</p>
+            {isActiveEmployee(profile, employee) && <a href="#/employee/dashboard"><span aria-hidden="true">◷</span>My attendance</a>}
+            {RECRUITMENT_STAFF_ROLES.includes(profile.role) && <a href="#/login"><span aria-hidden="true">⚓</span>Recruitment dashboard</a>}
+          </div>
         </nav>
-        <a href="#/login">Recruitment admin dashboard</a>
+        <button type="button" className="emp-sidebar__signout" onClick={signOut}>Sign out</button>
       </aside>
-      <main>
-        <header><p>Employee management</p><h1>{title}</h1></header>
-        <section className="employee-card">
-          <p>This area is isolated from candidate recruitment records. Employee data is loaded only after the employee module migration is applied.</p>
-        </section>
-      </main>
+
+      <div className="emp-main">
+        <header className="emp-topbar">
+          <span className="emp-topbar__office">RPSL · HR workspace</span>
+          <div className="emp-topbar__user">
+            <span aria-hidden="true">{initials}</span>
+            <div><strong>{name}</strong><small>{profile.role.replace(/_/g, ' ')}</small></div>
+          </div>
+        </header>
+        <div className="emp-content">
+          <header className="emp-heading">
+            <h1>{title}</h1>
+            <p>{description}</p>
+          </header>
+          <HRWorkspace section={section} onNavigate={(key) => { window.location.hash = hrHref(key) }} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Notice({ title, text, onSignOut, link }) {
+  return (
+    <section className="emp-center att-scope">
+      <div className="emp-denied">
+        <h1>{title}</h1>
+        <p>{text}</p>
+        <div>
+          {link && <a className="att-btn att-btn--primary" href={link[0]}>{link[1]}</a>}
+          {onSignOut && <button type="button" className="att-btn att-btn--secondary" onClick={onSignOut}>Sign out</button>}
+          {!onSignOut && <a className="att-btn att-btn--secondary" href="#/home">Back to website</a>}
+        </div>
+      </div>
     </section>
   )
 }
