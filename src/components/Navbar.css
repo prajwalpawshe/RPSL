@@ -129,3 +129,8 @@
 }
 
 .nav--hidden { display: none; }
+
+/* Larger tap area for the logo link on touch screens. */
+@media (max-width: 940px) {
+  .nav__brand { min-height: 44px; }
+}

@@ -324,3 +324,53 @@
 @media (prefers-reduced-motion: reduce) {
   .rms-drawer, .rms-modal, .rms-button { animation-duration: .001ms; transition-duration: .001ms; }
 }
+
+/* Phones: readable type scale and stacked table cards. */
+@media (max-width: 600px) {
+  .rms-brand strong { font-size: 13px; }
+  .rms-brand small { font-size: 11px; }
+  .rms-navigation__group button { font-size: 13px; }
+  .rms-breadcrumb { font-size: 12px; }
+  .rms-user-menu small { font-size: 12px; }
+  .rms-page-heading__actions .rms-button { font-size: 13px; }
+  .rms-preview-badge { font-size: 12px; }
+  .rms-stat-card p { font-size: 13px; }
+  .rms-stat-card > small { font-size: 12px; }
+  .rms-chart-legend { font-size: 11px; }
+  .rms-card__heading h2 { font-size: 16px; }
+  .rms-card__heading p { max-width: none; font-size: 12.5px; }
+  .rms-vacancy-row > div > small, .rms-vacancy-title small { font-size: 11.5px; }
+  .rms-vacancy-title strong, .rms-vacancy-row > div > strong { font-size: 13px; }
+
+  .rms-table-wrap { overflow: visible; padding: 0 12px 12px; }
+  .rms-table, .rms-table tbody, .rms-table tr, .rms-table td { display: block; width: 100%; min-width: 0; }
+  .rms-table thead { display: none; }
+  .rms-table tbody tr { margin-top: 10px; padding: 4px 14px; border: 1px solid #edf0f5; border-radius: 12px; background: #fff; }
+  .rms-table td { position: relative; height: auto; min-height: 38px; padding: 9px 0 9px max(100px, 36%); border-top: 1px solid #f1f3f6; color: #536178; font-size: 13px; white-space: normal; overflow-wrap: anywhere; }
+  .rms-table td:first-child { border-top: 0; }
+  .rms-table td::before { content: attr(data-label); position: absolute; top: 11px; left: 0; width: calc(max(100px, 36%) - 10px); color: #94a0b0; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .rms-table td[data-label=""] { padding-left: 0; }
+  .rms-table td[data-label=""]::before { display: none; }
+  .rms-table td > strong { font-size: 14px; }
+  .rms-table .rms-row-action, .rms-table .rms-button { min-height: 40px; font-size: 13px; }
+  .rms-link-button { display: inline-flex; align-items: center; min-height: 40px; font-size: 13px; }
+  .rms-row-action { width: 40px; height: 40px; }
+}
+@media (max-width: 600px) {
+  .rms-button { font-size: 13px; }
+  .rms-period, .rms-pipeline-row, .rms-table-pagination, .rms-table-pagination select, .rms-table-pagination .rms-button { font-size: 12.5px; }
+  .rms-chart__y, .rms-chart__x { font-size: 10px; }
+  .rms-table td > small, .rms-candidate-cell small { font-size: 12px; }
+  .rms-candidate-cell strong { font-size: 14px; }
+  .rms-candidate-cell > span { font-size: 11px; }
+  .rms-status { font-size: 11.5px; padding: 4px 9px; }
+  .rms-filters select, .rms-verification-select { min-height: 44px; font-size: 16px; }
+  .rms-empty p, .rms-module-card__note, .rms-module__notice, .rms-module__footer { font-size: 12.5px; }
+  .rms-vacancy-title span, .rms-vacancy-row > .rms-button { font-size: 12px; }
+  .rms-photo-grid article strong { font-size: 13px; }
+  .rms-photo-grid article small, .rms-report-grid article span { font-size: 12px; }
+  .rms-global-search input { font-size: 16px; }
+}
+@media (max-width: 600px) {
+  .rms-table-pagination select, .rms-table-pagination .rms-button, .rms-period { min-height: 40px; }
+}

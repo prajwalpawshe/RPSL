@@ -358,3 +358,46 @@ a.auth__submit { text-decoration: none; }
   .emp-auth__copy > *, .emp-auth__features li, .emp-auth__panel, .emp-auth__heading { animation: none; }
   .emp-auth__video, .emp-auth__tab-indicator { transition: none; }
 }
+
+/* Phones: readable sign-in forms and candidate portal. */
+@media (max-width: 600px) {
+  .auth__copy > p, .auth__top p { font-size: 11px; }
+  .auth__form label { font-size: 12.5px; }
+  .auth__tabs button { font-size: 13.5px; }
+  .auth__remember span, .auth__options button { font-size: 13px; }
+  .auth__remember input { width: 20px; height: 20px; }
+  .auth__password-field button { min-width: 48px; font-size: 12.5px; }
+  .auth__message { font-size: 13px; }
+  .auth__submit { font-size: 15px; }
+  .auth__register, .emp-auth__secure { font-size: 12.5px; }
+  .auth__preview-warning strong { font-size: 13px; }
+  .auth__preview-warning span, .auth__preview-warning button { font-size: 12px; }
+
+  .candidate-workspace__brand small { font-size: 11px; }
+  .candidate-workspace__account, .candidate-workspace__account button { font-size: 12.5px; }
+  .candidate-workspace__account button { min-height: 40px; white-space: nowrap; }
+  .candidate-workspace__heading p, .candidate-workspace__section-heading p { font-size: 12.5px; }
+  .candidate-workspace__code { font-size: 12px; }
+  .candidate-workspace__card > p { font-size: 13px; }
+  .candidate-workspace__card > small, .candidate-workspace__section-heading > span { font-size: 12px; }
+  .candidate-workspace__card > button, .candidate-workspace__section-heading > button { min-height: 40px; font-size: 13px; }
+  .candidate-workspace__welcome > span { font-size: 13px; }
+  .candidate-workspace__application small, .candidate-workspace__application b { font-size: 12px; }
+  .candidate-workspace__message, .candidate-workspace__inline-error { font-size: 13px; }
+  .candidate-workspace__form-grid label { font-size: 12.5px; }
+  .candidate-workspace__form-grid input, .candidate-workspace__form-grid select, .candidate-workspace__form-grid textarea { font-size: 16px; }
+  .candidate-workspace__form-actions > span { font-size: 12px; }
+  .candidate-workspace__form-actions button { min-height: 44px; font-size: 14px; }
+  .candidate-workspace [role='tab'], .candidate-workspace__tabs button { min-height: 44px; font-size: 14px; }
+  .candidate-search, .candidate-filter, .candidate-person > span, .candidate-drawer__status { font-size: 13px; }
+}
+@media (max-width: 600px) {
+  .emp-auth__brand, .emp-auth__back { min-height: 44px; display: inline-flex; align-items: center; }
+}
+@media (max-width: 600px) {
+  .candidate-workspace__account { min-width: 0; }
+  .candidate-workspace__account > span { min-width: 0; max-width: 120px; }
+}
+@media (max-width: 380px) {
+  .candidate-workspace__account > span { display: none; }
+}

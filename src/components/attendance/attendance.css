@@ -167,3 +167,39 @@
 
 .att-link { display: block; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--att-ocean); font-size: 12px; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .att-form label > small { color: var(--att-muted); font-size: 12px; font-weight: 400; }
+
+/* Phones: each table row becomes a card with "Column: value" lines.
+   data-label is filled in from the header by src/lib/responsiveTables.js. */
+@media (max-width: 640px) {
+  .att-table-wrap { overflow: visible; border: 0; border-radius: 0; }
+  .att-table, .att-table tbody, .att-table tr, .att-table td { display: block; width: 100%; }
+  .att-table thead { display: none; }
+  .att-table tbody tr { margin-bottom: 12px; padding: 6px 14px; border: 1px solid var(--att-line); border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(16, 36, 62, 0.04); }
+  .att-table tbody tr:hover { background: #fff; }
+  .att-table td { position: relative; min-height: 38px; padding: 9px 0 9px max(104px, 36%); border-top: 1px solid #eef2f6; font-size: 14px; overflow-wrap: anywhere; }
+  .att-table td:first-child { border-top: 0; }
+  .att-table td::before { content: attr(data-label); position: absolute; top: 11px; left: 0; width: calc(max(104px, 36%) - 12px); color: var(--att-muted); font-size: 12px; font-weight: 600; letter-spacing: 0.01em; }
+  /* Cells without a column name (row actions) span the full card width. */
+  .att-table td[data-label=""] { padding-left: 0; padding-top: 12px; }
+  .att-table td[data-label=""]::before { display: none; }
+  .att-table td[data-label=""] .hr-actions { justify-content: flex-start; }
+  .att-table td .att-btn--small { min-height: 40px; padding: 0 16px; }
+  .att-table td > strong { font-size: 15px; }
+}
+
+/* Phones: dialogs open as bottom sheets with full-width buttons. */
+@media (max-width: 600px) {
+  .att-modal { place-items: end center; padding: 0; }
+  .att-modal__panel { width: 100%; max-height: 92svh; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; animation: att-sheet-up .28s cubic-bezier(.2, .8, .2, 1) both; }
+  .att-modal .att-form__actions { flex-direction: column-reverse; }
+  .att-modal .att-form__actions .att-btn { width: 100%; min-height: 48px; }
+  .att-form__grid { grid-template-columns: 1fr; }
+  .att-form input, .att-form select, .att-form textarea, .att-input { font-size: 16px; }
+}
+@keyframes att-sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .att-modal__panel { animation: none; } }
+@media (max-width: 600px) {
+  .att-link { display: inline-flex; align-items: center; min-height: 40px; font-size: 13px; }
+  .att-form input[type='checkbox'], .att-form input[type='radio'] { width: 20px; height: 20px; }
+  .att-calendar a, .att-calendar button { min-height: 40px; }
+}

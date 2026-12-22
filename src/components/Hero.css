@@ -228,10 +228,17 @@
   .hero__title { font-size: 2.15rem; }
   .hero__sub { font-size: 12.5px; }
   .hero__metrics strong { font-size: 15px; }
-  .hero__metrics span { font-size: 8.5px; }
+  .hero__metrics span { font-size: 10.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero__video { opacity: 1; transform: none; }
   .hero__note, .hero__title, .hero__sub, .hero__cta, .hero__route, .hero__foot { animation: none; }
+}
+
+/* Phones: keep small print readable. */
+@media (max-width: 600px) {
+  .hero__metrics span { font-size: 11px; }
+  .route__vacancies > p, .route__vacancies li span, .route__vacancies-empty { font-size: 11px; }
+  .route__vacancies-link { min-height: 40px; font-size: 12px; }
 }
