@@ -66,29 +66,6 @@
 .emp-history tr.is-selected { background: #eef7fc; }
 
 /* Login */
-.emp-login { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(360px, 0.9fr); min-height: 100svh; background: #f4f7fa; }
-.emp-login__intro { display: flex; flex-direction: column; justify-content: space-between; gap: 30px; padding: clamp(24px, 5vw, 56px); background: radial-gradient(circle at 20% 15%, rgba(120, 183, 184, 0.35), transparent 45%), linear-gradient(150deg, #10243e 0%, #0d3a57 55%, #1683ba 100%); color: #fff; }
-.emp-login__intro p { color: #9fd8ef; font-size: 13px; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; }
-.emp-login__intro h1 { margin: 10px 0 14px; font-family: var(--font-display); font-size: clamp(34px, 4.6vw, 58px); font-weight: 650; letter-spacing: -0.04em; line-height: 1.02; }
-.emp-login__intro h1 em { font-family: var(--font-italic); font-weight: 400; }
-.emp-login__intro span { display: block; max-width: 420px; color: rgba(255, 255, 255, 0.78); font-size: 16px; }
-.emp-login__back { color: rgba(255, 255, 255, 0.8); font-size: 14px; }
-.emp-login__back:hover { color: #fff; }
-.emp-login__panel { align-self: center; width: min(440px, calc(100% - 32px)); margin: 32px auto; padding: 30px; border: 1px solid #e1e8ef; border-radius: 18px; background: #fff; box-shadow: 0 24px 60px rgba(16, 36, 62, 0.12); }
-.emp-login__tabs { display: flex; width: 100%; }
-.emp-login__tabs a { flex: 1; text-align: center; }
-.emp-login__panel h2 { font-family: var(--font-display); font-size: 26px; letter-spacing: -0.03em; color: #10243e; }
-.emp-login__lead { margin: 4px 0 20px; color: #64758a; font-size: 14px; }
-.emp-password { position: relative; display: block; }
-.emp-password input { padding-right: 64px !important; }
-.emp-password button { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); color: #1683ba; font-size: 13px; font-weight: 600; }
-.emp-login__options { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; }
-.emp-login__options > button { color: #1683ba; font-weight: 600; }
-.emp-login__message { padding: 10px 12px; border-radius: 9px; background: #eef7fc; color: #135a80; font-size: 13px; }
-.emp-login__message.is-error { background: #fff2f2; color: #a12f35; }
-.emp-login__submit { width: 100%; min-height: 46px; }
-.emp-login__foot { margin-top: 18px; color: #64758a; font-size: 13px; text-align: center; }
-.emp-login__foot a { color: #1683ba; font-weight: 600; }
 
 .emp-center { display: grid; min-height: 100svh; place-items: center; padding: 24px; background: #f4f7fa; }
 .emp-center--brand { background: linear-gradient(150deg, #10243e 0%, #1683ba 100%); }
@@ -119,10 +96,6 @@
   .emp-topbar__office { display: none; }
   .emp-dashboard__top,
   .emp-dashboard__bottom { grid-template-columns: 1fr; }
-  .emp-login { grid-template-columns: 1fr; }
-  .emp-login__intro { gap: 18px; padding: 24px; }
-  .emp-login__intro h1 { font-size: 34px; }
-  .emp-login__back { display: none; }
 }
 
 @media (max-width: 600px) {

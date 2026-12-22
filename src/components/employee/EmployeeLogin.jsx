@@ -1,24 +1,64 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { isSupabaseConfigured, setAuthPersistence, supabase } from '../../lib/supabase.js'
 import { canManageEmployees, isActiveEmployee, loadAccess } from '../../lib/employeeAccess.js'
-import { errorMessage } from '../../lib/attendance.js'
+import { DEFAULT_TIMEZONE, errorMessage } from '../../lib/attendance.js'
+import { ArrowRight } from '../icons.jsx'
+import '../AuthPanel.css'
 import '../attendance/attendance.css'
+
+const videos = {
+  employee: `${import.meta.env.BASE_URL}ship-terminal.mp4`,
+  hr: `${import.meta.env.BASE_URL}ship-about.mp4`,
+}
 
 const copy = {
   employee: {
-    eyebrow: 'Employee portal',
-    title: 'Employee sign in',
-    intro: 'Punch in, view your attendance calendar and apply for leave.',
+    eyebrow: 'RPSL employee portal',
+    title: <>Your workday.<br /><em>On course.</em></>,
+    intro: 'Punch in from anywhere, follow your attendance calendar and manage leave in one secure workspace.',
+    features: ['One-tap punch in and punch out', 'Monthly attendance calendar', 'Leave and correction requests', 'Announcements and notifications'],
+    panelEyebrow: 'Staff portal',
+    heading: 'Employee sign in',
     email: 'Company email',
     placeholder: 'name@rpsl.com',
+    submit: 'Sign in securely',
   },
   hr: {
-    eyebrow: 'HR workspace',
-    title: 'HR sign in',
-    intro: 'Manage employees, attendance, leave approvals and payroll inputs.',
+    eyebrow: 'RPSL HR workspace',
+    title: <>Every crew member.<br /><em>Every day, in view.</em></>,
+    intro: 'Onboard employees, review attendance, approve leave and export payroll inputs with a full audit trail.',
+    features: ['Invite employees by email and SMS', 'Live daily attendance board', 'Leave and correction approvals', 'Monthly payroll attendance export'],
+    panelEyebrow: 'HR & administrators',
+    heading: 'HR sign in',
     email: 'HR / admin email',
     placeholder: 'hr@rpsl.com',
+    submit: 'Open HR workspace',
   },
+}
+
+function useClock() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+  return now
+}
+
+function OfficeClock() {
+  const now = useClock()
+  const time = new Intl.DateTimeFormat('en-IN', { timeZone: DEFAULT_TIMEZONE, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).format(now).toUpperCase()
+  const day = new Intl.DateTimeFormat('en-IN', { timeZone: DEFAULT_TIMEZONE, weekday: 'long', day: 'numeric', month: 'long' }).format(now)
+  return (
+    <div className="emp-auth__clock" aria-label={`Office time ${time}`}>
+      <span className="emp-auth__pulse" aria-hidden="true" />
+      <div>
+        <small>Office time · India</small>
+        <strong>{time}</strong>
+        <small>{day}</small>
+      </div>
+    </div>
+  )
 }
 
 export default function EmployeeLogin({ mode, notice = '', onEmployeeSignedIn }) {
@@ -31,6 +71,13 @@ export default function EmployeeLogin({ mode, notice = '', onEmployeeSignedIn })
   async function rejectAndSignOut(message) {
     await supabase.auth.signOut().catch(() => {})
     setError(message)
+  }
+
+  function switchMode(next) {
+    if (next === mode) return
+    setError('')
+    setInfo('')
+    window.location.hash = next === 'hr' ? '#/employee/hr-login' : '#/employee/login'
   }
 
   async function handleSubmit(event) {
@@ -97,7 +144,7 @@ export default function EmployeeLogin({ mode, notice = '', onEmployeeSignedIn })
   async function handleForgotPassword() {
     setError('')
     setInfo('')
-    const email = document.querySelector('.emp-login [name="email"]')?.value?.trim()
+    const email = document.querySelector('.emp-auth [name="email"]')?.value?.trim()
     if (!email) {
       setError('Enter your email address first, then choose Forgot password.')
       return
@@ -117,45 +164,77 @@ export default function EmployeeLogin({ mode, notice = '', onEmployeeSignedIn })
   }
 
   return (
-    <section className="emp-login att-scope">
-      <div className="emp-login__intro">
-        <a className="emp-brand emp-brand--light" href="#/home"><span>R</span><strong>RPSL <small>Staff portal</small></strong></a>
-        <div>
-          <p>{text.eyebrow}</p>
-          <h1>Your workday,<br /><em>on course.</em></h1>
-          <span>{text.intro}</span>
-        </div>
-        <a className="emp-login__back" href="#/home">← Back to website</a>
+    <section className={`auth emp-auth emp-auth--${mode}`}>
+      {Object.entries(videos).map(([key, src]) => (
+        <video
+          key={key}
+          className={`auth__video emp-auth__video${key === mode ? ' is-active' : ''}`}
+          src={src}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload={key === mode ? 'auto' : 'metadata'}
+          aria-hidden="true"
+        />
+      ))}
+      <div className="auth__shade" />
+      <div className="emp-auth__glow" aria-hidden="true" />
+
+      <header className="emp-auth__bar">
+        <a className="emp-auth__brand" href="#/home"><span>R</span><strong>RPSL</strong></a>
+        <a className="emp-auth__back" href="#/home">← Back to website</a>
+      </header>
+
+      <div className="auth__copy emp-auth__copy" key={mode}>
+        <p>{text.eyebrow}</p>
+        <h1>{text.title}</h1>
+        <span>{text.intro}</span>
+        <ul className="emp-auth__features">
+          {text.features.map((feature, index) => (
+            <li key={feature} style={{ '--delay': `${120 + index * 70}ms` }}>{feature}</li>
+          ))}
+        </ul>
+        <OfficeClock />
       </div>
 
-      <div className="emp-login__panel">
-        <nav className="att-tabs emp-login__tabs" aria-label="Sign in as">
-          <a href="#/employee/login" className={mode === 'employee' ? 'is-active' : ''} aria-current={mode === 'employee' ? 'page' : undefined}>Employee</a>
-          <a href="#/employee/hr-login" className={mode === 'hr' ? 'is-active' : ''} aria-current={mode === 'hr' ? 'page' : undefined}>HR</a>
-        </nav>
-        <h2>{text.title}</h2>
-        <p className="emp-login__lead">{mode === 'hr' ? 'For HR and company administrators.' : 'Accounts are created by HR. There is no public registration.'}</p>
+      <div className="auth__panel emp-auth__panel">
+        <div className="auth__top">
+          <div><p>{text.panelEyebrow}</p><h2 key={mode} className="emp-auth__heading">{text.heading}</h2></div>
+          <div className="auth__seal" aria-hidden="true">RPSL</div>
+        </div>
 
-        <form className="att-form" onSubmit={handleSubmit} noValidate>
-          <label>{text.email}<input name="email" type="email" autoComplete="email" placeholder={text.placeholder} /></label>
+        <div className="auth__tabs emp-auth__tabs" role="tablist" aria-label="Sign in as">
+          <span className="emp-auth__tab-indicator" aria-hidden="true" />
+          <button type="button" role="tab" aria-selected={mode === 'employee'} className={mode === 'employee' ? 'is-active' : ''} onClick={() => switchMode('employee')}>Employee</button>
+          <button type="button" role="tab" aria-selected={mode === 'hr'} className={mode === 'hr' ? 'is-active' : ''} onClick={() => switchMode('hr')}>HR</button>
+        </div>
+
+        <form className="auth__form" onSubmit={handleSubmit} noValidate>
+          <label>{text.email}
+            <input name="email" type="email" autoComplete="email" placeholder={text.placeholder} />
+          </label>
           <label>Password
-            <span className="emp-password">
-              <input name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Enter password" />
+            <span className="auth__password-field">
+              <input name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Enter your password" />
               <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? 'Hide' : 'Show'}</button>
             </span>
           </label>
-          <div className="emp-login__options">
-            <label className="att-form__check"><input type="checkbox" name="remember" />Keep me signed in</label>
+          <div className="auth__options">
+            <label className="auth__remember"><input type="checkbox" name="remember" /><span>Keep me signed in</span></label>
             <button type="button" onClick={handleForgotPassword} disabled={busy}>Forgot password?</button>
           </div>
-          {(error || notice) && <p className={`emp-login__message${error ? ' is-error' : ''}`} role={error ? 'alert' : 'status'}>{error || notice}</p>}
-          {info && <p className="emp-login__message" role="status">{info}</p>}
-          {!isSupabaseConfigured && <p className="emp-login__message is-error">Supabase is not configured for this build.</p>}
-          <button className="att-btn att-btn--navy emp-login__submit" type="submit" disabled={busy || !isSupabaseConfigured}>
-            {busy ? 'Signing in…' : mode === 'hr' ? 'Sign in to HR workspace' : 'Sign in securely'}
+          {(error || notice) && <p className={`auth__message${error ? ' is-error' : ''}`} role={error ? 'alert' : 'status'}>{error || notice}</p>}
+          {info && <p className="auth__message" role="status">{info}</p>}
+          {!isSupabaseConfigured && <p className="auth__message is-error">Supabase is not configured for this build.</p>}
+          <button className="auth__submit" type="submit" disabled={busy || !isSupabaseConfigured}>
+            {busy ? 'Signing in…' : text.submit}
+            <span><ArrowRight /></span>
           </button>
         </form>
-        <p className="emp-login__foot">Candidate or recruitment admin? <a href="#/login">Use the main sign-in</a></p>
+
+        <p className="emp-auth__secure"><span aria-hidden="true">●</span> Invitation-only accounts · Encrypted sign-in with Supabase Auth</p>
+        <p className="auth__register">Candidate or recruitment admin? <a href="#/login">Use the main sign-in</a></p>
       </div>
     </section>
   )

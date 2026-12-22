@@ -87,13 +87,16 @@ Setup, after steps 1–3 above:
 
 1. Run, in order,
    [`20261211020000_employee_portal.sql`](./supabase/migrations/20261211020000_employee_portal.sql) and
-   [`20261222000000_employee_attendance_hr.sql`](./supabase/migrations/20261222000000_employee_attendance_hr.sql), then
-   [`20261223000000_employee_portal_phase2.sql`](./supabase/migrations/20261223000000_employee_portal_phase2.sql).
+   [`20261222000000_employee_attendance_hr.sql`](./supabase/migrations/20261222000000_employee_attendance_hr.sql),
+   [`20261223000000_employee_portal_phase2.sql`](./supabase/migrations/20261223000000_employee_portal_phase2.sql), then
+   [`20261224000000_hr_access_and_sms.sql`](./supabase/migrations/20261224000000_hr_access_and_sms.sql).
    The second migration also stops the `employee` role from reading candidate
    records, and removes HR's direct write access to attendance and leave tables
    so every change goes through audited database functions. The third adds
    attendance correction requests, in-app notifications, leave documents (a
-   private `employee-private` storage bucket) and the world clock setting.
+   private `employee-private` storage bucket) and the world clock setting. The
+   fourth lets administrators (`super_admin`, `admin`, `company_admin`) grant
+   or remove HR access, and adds an `employee_messages` log for SMS/WhatsApp.
 2. Deploy the invitation function. It is the only code that uses the
    service-role key, and it runs on Supabase, never in the browser:
 
@@ -104,6 +107,25 @@ Setup, after steps 1–3 above:
 
    `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are
    provided to Edge Functions by Supabase automatically.
+
+   **Optional: SMS / WhatsApp with Twilio.** Add these as Edge Function secrets
+   (Supabase Dashboard → Edge Functions → Secrets, or `supabase secrets set`).
+   Never put them in `.env`, the frontend or Git:
+
+   | Secret | Value |
+   | --- | --- |
+   | `TWILIO_ACCOUNT_SID` | Account SID from the Twilio console |
+   | `TWILIO_AUTH_TOKEN` | Auth token from the Twilio console |
+   | `TWILIO_SMS_FROM` *or* `TWILIO_MESSAGING_SERVICE_SID` | A Twilio SMS number (`+1…`) or a Messaging Service SID (`MG…`) |
+   | `TWILIO_WHATSAPP_FROM` | Optional. Your WhatsApp sender, e.g. `+14155238886` for the sandbox |
+
+   With these set, **Add employee** can send a welcome SMS/WhatsApp with the
+   sign-in steps, and each employee row gets a **Message** button for a sign-in
+   reminder. Messages never contain passwords, are limited to 3 per employee per
+   hour, and are logged in `employee_messages`. Indian numbers need DLT
+   registration for SMS; WhatsApp outside a 24-hour reply window needs an
+   approved template (or the Twilio sandbox for testing). Without the secrets,
+   invitations still work by email and the SMS options are hidden.
 3. Make sure the allowed redirect URLs from step 4 cover `?invite=1` and
    `?reset=1` on every deployed domain.
 4. Give the first HR user access (replace the email). Use an existing staff
@@ -122,7 +144,8 @@ Setup, after steps 1–3 above:
    leave types and holidays.
 
 Employees are added only from **HR → Employees → Add employee**, which emails
-an invitation. There is no employee self-registration. Punch times are taken
+an invitation. Administrators can choose **HR** access in the same dialog to
+add an HR manager or HR admin, or change it later in **Edit**. There is no employee self-registration. Punch times are taken
 from the database clock, not the employee's device. A missing punch-out is
 flagged for HR, and corrections require a reason and keep the original values.
 
@@ -139,7 +162,8 @@ salary. Leave balances are not shown until an accrual policy is configured.
 
 To check the database rules on a **staging** project, run
 [`supabase/tests/employee_portal_rls.sql`](./supabase/tests/employee_portal_rls.sql)
-and [`supabase/tests/employee_portal_phase2_rls.sql`](./supabase/tests/employee_portal_phase2_rls.sql)
+, [`supabase/tests/employee_portal_phase2_rls.sql`](./supabase/tests/employee_portal_phase2_rls.sql)
+and [`supabase/tests/hr_access_rls.sql`](./supabase/tests/hr_access_rls.sql)
 in the SQL Editor. Each creates test users inside a transaction, rolls
 everything back, and ends with a `... TESTS PASSED` line. Do not run it on
 production.

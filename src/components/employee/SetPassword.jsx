@@ -1,22 +1,24 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase.js'
 import { errorMessage } from '../../lib/attendance.js'
-import { Loading } from '../attendance/AttendanceUI.jsx'
+import { canManageEmployees, loadAccess } from '../../lib/employeeAccess.js'
+import { ArrowRight } from '../icons.jsx'
+import '../AuthPanel.css'
+
+const video = `${import.meta.env.BASE_URL}ship-terminal.mp4`
 
 // Landing page of the HR invitation email (?invite=1). Supabase signs the
 // invited user in from the link; they choose a password here.
 export default function SetPassword() {
-  const [status, setStatus] = useState('loading') // loading | ready | invalid
+  const [status, setStatus] = useState(supabase ? 'loading' : 'invalid') // loading | ready | invalid
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
 
   useEffect(() => {
+    if (!supabase) return undefined
     let active = true
-    if (!supabase) {
-      setStatus('invalid')
-      return undefined
-    }
     supabase.auth.getSession()
       .then(({ data }) => {
         if (!active) return
@@ -45,13 +47,15 @@ export default function SetPassword() {
     }
     setBusy(true)
     try {
-      const { error: updateError } = await supabase.auth.updateUser({ password })
+      const { data, error: updateError } = await supabase.auth.updateUser({ password })
       if (updateError) {
         setError(updateError.message)
         return
       }
+      // HR users land in the HR workspace, everyone else on their dashboard.
+      const { profile } = await loadAccess(data.user.id).catch(() => ({ profile: null }))
       window.history.replaceState(null, '', window.location.pathname)
-      window.location.hash = '#/employee/dashboard'
+      window.location.hash = canManageEmployees(profile) ? '#/admin/hr' : '#/employee/dashboard'
     } catch (requestError) {
       setError(errorMessage(requestError))
     } finally {
@@ -60,24 +64,44 @@ export default function SetPassword() {
   }
 
   return (
-    <section className="emp-center emp-center--brand att-scope">
-      <div className="emp-denied">
-        {status === 'loading' && <Loading>Opening your invitation…</Loading>}
+    <section className="auth emp-auth emp-auth--center">
+      <video className="auth__video emp-auth__video is-active" src={video} autoPlay muted loop playsInline aria-hidden="true" />
+      <div className="auth__shade" />
+      <div className="emp-auth__glow" aria-hidden="true" />
+      <header className="emp-auth__bar">
+        <a className="emp-auth__brand" href="#/home"><span>R</span><strong>RPSL</strong></a>
+      </header>
+
+      <div className="auth__panel emp-auth__panel">
+        <div className="auth__top">
+          <div>
+            <p>{status === 'invalid' ? 'Invitation' : 'Account setup'}</p>
+            <h2>{status === 'invalid' ? 'Link expired' : 'Welcome to RPSL'}</h2>
+          </div>
+          <div className="auth__seal" aria-hidden="true">RPSL</div>
+        </div>
+
+        {status === 'loading' && <p className="auth__message" role="status">Opening your invitation…</p>}
+
         {status === 'invalid' && <>
-          <h1>Invitation link expired</h1>
-          <p>This invitation link is invalid or has already been used. Ask HR to send a new invitation, or sign in if you have already set your password.</p>
-          <div><a className="att-btn att-btn--primary" href="#/employee/login">Go to employee sign in</a></div>
+          <p className="emp-auth__lead">This invitation link is invalid or has already been used. Ask HR to send a new invitation, or sign in if you have already set your password.</p>
+          <a className="auth__submit" href="#/employee/login">Go to sign in<span><ArrowRight /></span></a>
         </>}
-        {status === 'ready' && <>
-          <h1>Welcome to RPSL</h1>
-          <p>Set a password for <strong>{email}</strong> to finish setting up your employee account.</p>
-          <form className="att-form" onSubmit={handleSubmit} noValidate>
-            <label>New password<input name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters" /></label>
-            <label>Confirm password<input name="confirm" type="password" autoComplete="new-password" /></label>
-            {error && <p className="emp-login__message is-error" role="alert">{error}</p>}
-            <button className="att-btn att-btn--navy" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Set password and continue'}</button>
+
+        {status === 'ready' && (
+          <form className="auth__form" onSubmit={handleSubmit} noValidate>
+            <p className="emp-auth__lead">Choose a password for <strong>{email}</strong> to finish setting up your account.</p>
+            <label>New password
+              <span className="auth__password-field">
+                <input name="password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" placeholder="At least 8 characters" />
+                <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? 'Hide' : 'Show'}</button>
+              </span>
+            </label>
+            <label>Confirm password<input name="confirm" type={showPassword ? 'text' : 'password'} autoComplete="new-password" placeholder="Type it again" /></label>
+            {error && <p className="auth__message is-error" role="alert">{error}</p>}
+            <button className="auth__submit" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Set password and continue'}<span><ArrowRight /></span></button>
           </form>
-        </>}
+        )}
       </div>
     </section>
   )
