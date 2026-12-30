@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ArrowRight, Close, Menu } from '../icons.jsx'
 import { supabase } from '../../lib/supabase.js'
+import BottomTabs from '../BottomTabs.jsx'
 import './CandidateDashboard.css'
 
 const BUCKET = 'candidate-private'
@@ -407,6 +408,12 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
           </>}
         </>}
       </div>
+
+      <BottomTabs
+        label="Candidate tabs"
+        tabs={[['home', 'Home', '⌂'], ['vacancies', 'Vacancies', '⚓'], ['applications', 'Applied', '✓'], ['documents', 'Documents', '▤'], ['profile', 'Profile', '◉']]
+          .map(([key, label, icon]) => ({ label, icon, active: section === key, onSelect: () => open(key) }))}
+      />
     </div>
   )
 }

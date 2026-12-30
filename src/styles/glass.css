@@ -1,0 +1,112 @@
+/* Navy glass theme for all dashboards: candidate (.cd), recruitment (.rms-),
+   employee and HR (.emp-, .att-). Delete this file's import in main.jsx to
+   return to the light theme. The `html` prefix lets these rules win over the
+   component stylesheets, which load later.
+   Blur is used only on bars, because blurring every card is slow on phones. */
+:root {
+  --glass-bg: radial-gradient(90% 55% at 100% 0%, rgba(56,132,214,.55), transparent 70%),
+    radial-gradient(70% 50% at 0% 45%, rgba(38,166,190,.28), transparent 70%),
+    linear-gradient(170deg, #0a1c3a 0%, #102d5c 45%, #07142b 100%);
+  --glass-card: linear-gradient(155deg, rgba(255,255,255,.96), rgba(228,238,252,.88));
+  --glass-dark: rgba(8,23,48,.74);
+  --glass-edge: rgba(255,255,255,.2);
+}
+
+/* Page background */
+html .cd, html .emp-shell, html .emp-center, html .rms-shell.auth.auth--dashboard { background: var(--glass-bg); background-attachment: fixed; }
+
+/* Glass cards */
+html .cd-card, html .cd-panel, html .cd-stats div, html .cd-info,
+html .att-card, html .att-stat, html .emp-denied,
+html .rms-card, html .rms-stat-card {
+  border: 1px solid rgba(255,255,255,.65);
+  border-radius: 18px;
+  background: var(--glass-card);
+  box-shadow: 0 16px 40px rgba(2,10,28,.28), inset 0 1px 0 #fff;
+}
+html .cd-info { border-left: 4px solid #4a8de6; }
+
+/* Text that sits directly on the navy background */
+html .cd-breadcrumbs, html .cd-title, html .cd-hero__details h2, html .cd-main > .cd-empty,
+html .emp-heading h1, html .emp-section-title,
+html .rms-page-heading h1, html .rms-content > .rms-loading { color: #fff; }
+html .cd-hero__details p, html .emp-heading p, html .hr-date, html .emp-content > .att-loading, html .hr-workspace > .att-loading,
+html .rms-page-heading > div:first-child > p, html .rms-page-heading > div:first-child > span { color: #b9cbe8; }
+
+/* Dark glass sidebars and top bars */
+html .cd-sidebar, html .emp-sidebar, html .rms-sidebar, html .emp-topbar, html .rms-topbar {
+  border-color: var(--glass-edge);
+  background: var(--glass-dark);
+  color: #fff;
+}
+html .emp-topbar, html .rms-topbar, html .cd-mobilebar { -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
+html .cd-mobilebar { background: var(--glass-dark); border-bottom: 1px solid var(--glass-edge); }
+html .cd-sidebar nav button, html .cd-sidebar__footer a, html .cd-sidebar__footer button, html .cd-sidebar__close,
+html .emp-shell .emp-brand, html .emp-shell .emp-nav__group a, html .emp-shell .emp-nav__group button, html .emp-sidebar__toggle,
+html .emp-topbar__user strong, html .rms-brand, html .rms-breadcrumb strong, html .rms-user-menu,
+html .rms-sidebar__account strong, html .rms-navigation__group button { color: #e4edfb; }
+html .cd-sidebar__footer a, html .cd-sidebar__footer button, html .emp-sidebar__top, html .emp-sidebar__signout, html .emp-sidebar__toggle,
+html .rms-brand, html .rms-sidebar__account, html .rms-sidebar__search, html .rms-global-search, html .rms-topbar__notification { border-color: var(--glass-edge); }
+html .emp-shell .emp-brand small, html .emp-shell .emp-nav__group > p, html .emp-shell .emp-nav__group a > span, html .emp-topbar__office,
+html .emp-topbar__user small, html .rms-brand small, html .rms-breadcrumb, html .rms-navigation__group > p,
+html .cd-sidebar__footer small, html .rms-topbar__notification { color: #9fb6da; }
+html .emp-sidebar__signout { color: #ffb4a5; }
+html .rms-global-search, html .rms-topbar .rms-global-search input, html .rms-sidebar__search input { background: transparent; color: #fff; }
+html .rms-filters .rms-global-search { border-color: #dbe3ef; background: #fff; }
+html .rms-filters .rms-global-search input { background: transparent; color: #243248; }
+html .cd-sidebar nav button:hover, html .emp-shell .emp-nav__group a:hover, html .rms-navigation__group button:hover, html .emp-sidebar__signout:hover { background: rgba(255,255,255,.1); }
+html .cd-sidebar nav button.is-active, html .emp-shell .emp-nav__group a.is-active, html .rms-shell .rms-navigation__group button.is-active {
+  background: linear-gradient(135deg, #2f74d0, #1f9ab8);
+  color: #fff;
+}
+html .emp-shell .emp-nav__group a.is-active > span { color: #fff; }
+
+/* Controls */
+html .cd .cd-button:not(.is-plain), html .att-btn--primary, html .rms-button--primary { background: linear-gradient(135deg, #2f74d0, #1c4f9c); color: #fff; }
+html .att-tabs { background: rgba(255,255,255,.14); }
+html .att-tabs a, html .att-tabs button { color: #cfddf3; }
+html .att-tabs .is-active { background: #fff; color: #10243e; }
+
+.app-tabs { display: none; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 900px) {
+  /* Recruitment keeps its full section list, moved to the bottom of the screen. */
+  html .emp-topbar { background: transparent; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (max-width: 860px) {
+  .app-tabs {
+    position: fixed; right: 0; bottom: 0; left: 0; z-index: 25; display: flex;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(255,255,255,.2); background: rgba(8,23,48,.86);
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  }
+  .app-tabs button { display: grid; flex: 1; min-width: 0; min-height: 52px; justify-items: center; align-content: center; gap: 2px; border-radius: 14px; color: #a9bfe2; font-size: 11px; }
+  .app-tabs button span { font-size: 19px; line-height: 1.1; }
+  .app-tabs button.is-active { background: rgba(255,255,255,.14); color: #fff; font-weight: 650; }
+  body:has(.app-tabs) { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  body:has(.app-tabs) .demo-bar { bottom: calc(72px + env(safe-area-inset-bottom)); }
+  body:has(.app-tabs):has(.demo-bar) { padding-bottom: calc(122px + env(safe-area-inset-bottom)); }
+  html .cd-main { padding-bottom: 24px; }
+}
+/* Between 860px and 900px the employee layout is already stacked. */
+@media (min-width: 861px) { .app-tabs { display: none; } }
+
+@media (max-width: 600px) {
+  /* A blur on the sidebar would trap the fixed tab bar inside it. */
+  html .rms-shell .rms-sidebar { position: static; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html .rms-shell .rms-navigation {
+    position: fixed; right: 0; bottom: 0; left: 0; z-index: 25; width: auto;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--glass-edge); background: #0a1c3a;
+  }
+  html .rms-shell .rms-navigation__group button { height: 48px; border-color: var(--glass-edge); background: rgba(255,255,255,.06); }
+  html .rms-shell .rms-navigation__group button.is-active { border-color: transparent; background: linear-gradient(135deg, #2f74d0, #1f9ab8); }
+  body:has(.rms-shell) { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  body:has(.rms-shell) .demo-bar { bottom: calc(74px + env(safe-area-inset-bottom)); }
+  body:has(.rms-shell):has(.demo-bar) { padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
+  body:has(.rms-shell) .rms-toast { bottom: calc(130px + env(safe-area-inset-bottom)); }
+  html .rms-table tbody tr, html .att-table tbody tr { border-color: #d5e0f0; background: rgba(255,255,255,.9); }
+}
+/* Keep the demo switcher off dialogs. */
+body:has(.att-modal, .rms-modal-layer, .rms-drawer-layer) .demo-bar { display: none; }

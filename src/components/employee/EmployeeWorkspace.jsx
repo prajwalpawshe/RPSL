@@ -8,6 +8,7 @@ import MyLeave from './MyLeave.jsx'
 import MyProfile from './MyProfile.jsx'
 import MyCorrections from './MyCorrections.jsx'
 import NotificationBell from '../attendance/NotificationBell.jsx'
+import BottomTabs from '../BottomTabs.jsx'
 
 const navigation = [
   { group: 'Overview', items: [['employee/dashboard', 'Dashboard', '▦']] },
@@ -88,6 +89,12 @@ export default function EmployeeWorkspace({ route, profile, employee, settings, 
           {page === 'employee/profile' && <MyProfile {...shared} />}
         </div>
       </div>
+
+      <BottomTabs
+        label="Employee tabs"
+        tabs={[['employee/dashboard', 'Home', '⌂'], ['employee/attendance', 'Attendance', '◷'], ['employee/leave', 'Leave', '✈'], ['employee/corrections', 'Fix', '✎'], ['employee/profile', 'Profile', '◉']]
+          .map(([path, label, icon]) => ({ label, icon, active: page === path, onSelect: () => { setMenuOpen(false); window.location.hash = `#/${path}` } }))}
+      />
     </div>
   )
 }

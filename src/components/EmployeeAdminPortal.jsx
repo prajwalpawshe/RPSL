@@ -5,6 +5,7 @@ import { errorMessage } from '../lib/attendance.js'
 import { Loading } from './attendance/AttendanceUI.jsx'
 import HRWorkspace, { HR_SECTIONS } from './hr/HRWorkspace.jsx'
 import NotificationBell from './attendance/NotificationBell.jsx'
+import BottomTabs from './BottomTabs.jsx'
 import './EmployeePortal.css'
 
 const icons = { overview: '▦', employees: '◉', attendance: '◷', leaves: '✈', corrections: '✎', announcements: '✉', payroll: '₹', holidays: '☀', settings: '⚙' }
@@ -141,6 +142,16 @@ export default function EmployeeAdminPortal({ route }) {
           <HRWorkspace section={section} onNavigate={(key) => { window.location.hash = hrHref(key) }} />
         </div>
       </div>
+
+      <BottomTabs
+        label="HR tabs"
+        tabs={[
+          ...[['overview', 'Home'], ['employees', 'People'], ['attendance', 'Attendance'], ['leaves', 'Leave']]
+            .map(([key, label]) => ({ label, icon: icons[key], active: section === key, onSelect: () => { setMenuOpen(false); window.location.hash = hrHref(key) } })),
+          // The remaining sections are in the menu at the top of the page.
+          { label: 'More', icon: '☰', active: menuOpen, onSelect: () => { setMenuOpen((open) => !open); window.scrollTo({ top: 0 }) } },
+        ]}
+      />
     </div>
   )
 }
