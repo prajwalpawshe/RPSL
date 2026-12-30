@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowRight } from './icons.jsx'
 import AdminDashboard from './AdminDashboard.jsx'
 import CandidateDashboard from './candidate/CandidateDashboard.jsx'
-import { isSupabaseConfigured, setAuthPersistence, supabase } from '../lib/supabase.js'
+import { isSupabaseConfigured, setAuthPersistence, supabase, confirmationHandled, emailConfirmed } from '../lib/supabase.js'
 import { DemoLoginButton } from './DemoAccess.jsx'
 import { toE164 } from '../lib/phone.js'
 import './AuthPanel.css'
@@ -37,7 +37,7 @@ export default function PortalAuth() {
   const [profile, setProfile] = useState(null)
   const [previewMode, setPreviewMode] = useState(false)
   const [error, setError] = useState(linkError)
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState(() => (emailConfirmed ? 'Your email is confirmed. Sign in to continue.' : ''))
   const [busy, setBusy] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [vacancies, setVacancies] = useState([])
@@ -45,7 +45,7 @@ export default function PortalAuth() {
   useEffect(() => {
     if (!supabase || isRecoveryLink()) return undefined
     let active = true
-    supabase.auth.getSession()
+    confirmationHandled.then(() => supabase.auth.getSession())
       .then(async ({ data, error: sessionError }) => {
         if (!active) return
         if (sessionError) {

@@ -46,4 +46,16 @@ function createRealClient() {
   return hasProject ? createClient(supabaseUrl, supabaseAnonKey, { auth: { storage: authStorage } }) : null
 }
 
+// Read before the client starts, because it removes the link from the address.
+export const emailConfirmed = !demoRole && window.location.hash.includes('type=signup')
+
 export const supabase = demoRole ? createDemoClient(demoRole) : createRealClient()
+
+// The confirmation link would sign the person in by itself. End that session so
+// they arrive on the login page and sign in with their password.
+export const confirmationHandled = emailConfirmed && supabase
+  ? supabase.auth.getSession()
+    .then(() => supabase.auth.signOut({ scope: 'local' }))
+    .catch(() => {})
+    .then(() => { window.location.hash = '#/login' })
+  : Promise.resolve()
