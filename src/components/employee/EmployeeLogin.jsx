@@ -1,41 +1,24 @@
 import { useEffect, useState } from 'react'
 import { DemoLoginButton } from '../DemoAccess.jsx'
 import { isSupabaseConfigured, setAuthPersistence, supabase } from '../../lib/supabase.js'
-import { canManageEmployees, isActiveEmployee, loadAccess } from '../../lib/employeeAccess.js'
+import { isActiveEmployee, loadAccess } from '../../lib/employeeAccess.js'
 import { DEFAULT_TIMEZONE, errorMessage } from '../../lib/attendance.js'
 import { ArrowRight, Logo } from '../icons.jsx'
 import '../AuthPanel.css'
 import '../attendance/attendance.css'
 
-const videos = {
-  employee: `${import.meta.env.BASE_URL}ship-terminal.mp4`,
-  hr: `${import.meta.env.BASE_URL}ship-about.mp4`,
+const video = `${import.meta.env.BASE_URL}ship-terminal.mp4`
+
+const text = {
+  eyebrow: 'RPSL staff portal',
+  title: <>Your workday.<br /><em>On course.</em></>,
+  intro: 'One sign-in for employees, HR and administrators. Your account opens the right dashboard.',
+  features: ['Punch in, attendance and leave', 'Vacancies, CVs and documents', 'HR records and approvals', 'Admin review and publishing'],
 }
 
-const copy = {
-  employee: {
-    eyebrow: 'RPSL employee portal',
-    title: <>Your workday.<br /><em>On course.</em></>,
-    intro: 'Punch in from anywhere, follow your attendance calendar and manage leave in one secure workspace.',
-    features: ['One-tap punch in and punch out', 'Monthly attendance calendar', 'Leave and correction requests', 'Announcements and notifications'],
-    panelEyebrow: 'Staff portal',
-    heading: 'Employee sign in',
-    email: 'Company email',
-    placeholder: 'name@rpsl.com',
-    submit: 'Sign in securely',
-  },
-  hr: {
-    eyebrow: 'RPSL HR workspace',
-    title: <>Every crew member.<br /><em>Every day, in view.</em></>,
-    intro: 'Onboard employees, review attendance, approve leave and export payroll inputs with a full audit trail.',
-    features: ['Invite employees by email and SMS', 'Live daily attendance board', 'Leave and correction approvals', 'Monthly payroll attendance export'],
-    panelEyebrow: 'HR & administrators',
-    heading: 'HR sign in',
-    email: 'HR / admin email',
-    placeholder: 'hr@rpsl.com',
-    submit: 'Open HR workspace',
-  },
-}
+// Where each role lands. Anyone else is treated as an office employee.
+const HR_ONLY = ['hr_admin', 'hr_manager']
+const DASHBOARD = ['super_admin', 'admin', 'company_admin', 'recruitment_executive', 'document_verification_executive', 'viewer']
 
 function useClock() {
   const [now, setNow] = useState(() => new Date())
@@ -67,18 +50,10 @@ export default function EmployeeLogin({ mode, notice = '', onEmployeeSignedIn })
   const [info, setInfo] = useState('')
   const [busy, setBusy] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
-  const text = copy[mode]
 
   async function rejectAndSignOut(message) {
     await supabase.auth.signOut().catch(() => {})
     setError(message)
-  }
-
-  function switchMode(next) {
-    if (next === mode) return
-    setError('')
-    setInfo('')
-    window.location.hash = next === 'hr' ? '#/employee/hr-login' : '#/employee/login'
   }
 
   async function handleSubmit(event) {
@@ -115,22 +90,20 @@ export default function EmployeeLogin({ mode, notice = '', onEmployeeSignedIn })
         return
       }
 
-      if (mode === 'hr') {
-        if (!canManageEmployees(profile)) {
-          await rejectAndSignOut('This account does not have HR permission. Employees should use the Employee tab.')
-          return
-        }
+      if (DASHBOARD.includes(profile.role)) {
+        window.location.hash = '#/login'
+        return
+      }
+      if (HR_ONLY.includes(profile.role)) {
         window.location.hash = '#/admin/hr'
         return
       }
 
       if (!isActiveEmployee(profile, employee)) {
-        if (canManageEmployees(profile)) {
-          await rejectAndSignOut('This is an HR account without an employee record. Use the HR tab, or ask an admin to add you as an employee.')
-        } else if (employee) {
+        if (employee) {
           await rejectAndSignOut(`Your employee record is marked "${employee.employment_status}". Contact HR.`)
         } else {
-          await rejectAndSignOut('This account is not registered as an RPSL employee. Candidates should use the candidate sign-in.')
+          await rejectAndSignOut('This account is not registered as RPSL staff. Applicants should use Candidate Login.')
         }
         return
       }
@@ -165,20 +138,8 @@ export default function EmployeeLogin({ mode, notice = '', onEmployeeSignedIn })
   }
 
   return (
-    <section className={`auth emp-auth emp-auth--${mode}`}>
-      {Object.entries(videos).map(([key, src]) => (
-        <video
-          key={key}
-          className={`auth__video emp-auth__video${key === mode ? ' is-active' : ''}`}
-          src={src}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload={key === mode ? 'auto' : 'metadata'}
-          aria-hidden="true"
-        />
-      ))}
+    <section className="auth emp-auth emp-auth--employee">
+      <video className="auth__video emp-auth__video is-active" src={video} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
       <div className="auth__shade" />
       <div className="emp-auth__glow" aria-hidden="true" />
 
@@ -187,7 +148,7 @@ export default function EmployeeLogin({ mode, notice = '', onEmployeeSignedIn })
         <a className="emp-auth__back" href="#/home">← Back to website</a>
       </header>
 
-      <div className="auth__copy emp-auth__copy" key={mode}>
+      <div className="auth__copy emp-auth__copy">
         <p>{text.eyebrow}</p>
         <h1>{text.title}</h1>
         <span>{text.intro}</span>
@@ -201,19 +162,13 @@ export default function EmployeeLogin({ mode, notice = '', onEmployeeSignedIn })
 
       <div className="auth__panel emp-auth__panel">
         <div className="auth__top">
-          <div><p>{text.panelEyebrow}</p><h2 key={mode} className="emp-auth__heading">{text.heading}</h2></div>
+          <div><p>Employee · HR · Admin</p><h2 className="emp-auth__heading">Staff Login</h2></div>
           <div className="auth__seal" aria-hidden="true">RPSL</div>
         </div>
 
-        <div className="auth__tabs emp-auth__tabs" role="tablist" aria-label="Sign in as">
-          <span className="emp-auth__tab-indicator" aria-hidden="true" />
-          <button type="button" role="tab" aria-selected={mode === 'employee'} className={mode === 'employee' ? 'is-active' : ''} onClick={() => switchMode('employee')}>Employee</button>
-          <button type="button" role="tab" aria-selected={mode === 'hr'} className={mode === 'hr' ? 'is-active' : ''} onClick={() => switchMode('hr')}>HR</button>
-        </div>
-
         <form className="auth__form" onSubmit={handleSubmit} noValidate>
-          <label>{text.email}
-            <input name="email" type="email" autoComplete="email" placeholder={text.placeholder} />
+          <label>Work email
+            <input name="email" type="email" autoComplete="email" placeholder="name@rpsl.com" />
           </label>
           <label>Password
             <span className="auth__password-field">
@@ -229,14 +184,14 @@ export default function EmployeeLogin({ mode, notice = '', onEmployeeSignedIn })
           {info && <p className="auth__message" role="status">{info}</p>}
           {!isSupabaseConfigured && <p className="auth__message is-error">Supabase is not configured for this build.</p>}
           <button className="auth__submit" type="submit" disabled={busy || !isSupabaseConfigured}>
-            {busy ? 'Signing in…' : text.submit}
+            {busy ? 'Signing in…' : 'Sign in securely'}
             <span><ArrowRight /></span>
           </button>
         </form>
 
         <DemoLoginButton />
         <p className="emp-auth__secure"><span aria-hidden="true">●</span> Invitation-only accounts · Encrypted sign-in</p>
-        <p className="auth__register">Candidate or recruitment admin? <a href="#/login">Use the main sign-in</a></p>
+        <p className="auth__register">Applying for a job? <a href="#/login">Candidate Login</a></p>
       </div>
     </section>
   )

@@ -374,3 +374,11 @@
 @media (max-width: 600px) {
   .rms-table-pagination select, .rms-table-pagination .rms-button, .rms-period { min-height: 40px; }
 }
+
+.rms-approval-banner { display: flex; width: 100%; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding: 14px 16px; border: 1px solid #f2c675; border-radius: 14px; background: #fff4dd; color: #6f4300; text-align: left; }
+.rms-approval { display: grid; grid-column: 1 / -1; gap: 8px; width: 100%; }
+.rms-approval p { margin: 0; color: #52637a; font-size: 12px; }
+.rms-approval input { min-height: 38px; padding: 0 10px; border: 1px solid #d5ddea; border-radius: 9px; background: #fff; color: #10243e; }
+.rms-approval > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.rms-approval-note { color: #52637a; }
+.rms-permission { display: flex; align-items: center; gap: 6px; white-space: nowrap; }

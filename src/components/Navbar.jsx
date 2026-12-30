@@ -42,8 +42,8 @@ export default function Navbar({ page }) {
       </nav>
 
       <div className="nav__actions">
-        <a className="nav__login" href="#/employee/login">Employee login</a>
-        <a className="nav__login" href="#/login">Sign in</a>
+        <a className="nav__login" href="#/login">Candidate Login</a>
+        <a className="nav__login" href="#/employee/login">Staff Login</a>
         <a className="btn btn--light nav__cta" href="#/vacancies">View Vacancies</a>
         <button
           className="nav__burger"
@@ -75,8 +75,8 @@ export default function Navbar({ page }) {
           <a className="btn btn--flame nav__sheet-cta" href="#/vacancies" onClick={() => setOpen(false)}>
             View Vacancies
           </a>
-          <a className="nav__sheet-login" href="#/login" onClick={() => setOpen(false)}>Candidate or Admin sign in</a>
-          <a className="nav__sheet-login" href="#/employee/login" onClick={() => setOpen(false)}>Employee or HR sign in</a>
+          <a className="nav__sheet-login" href="#/login" onClick={() => setOpen(false)}>Candidate Login</a>
+          <a className="nav__sheet-login" href="#/employee/login" onClick={() => setOpen(false)}>Staff Login</a>
         </div>
       )}
     </header>

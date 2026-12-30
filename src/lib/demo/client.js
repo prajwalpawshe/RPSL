@@ -92,6 +92,7 @@ export function createDemoClient(role) {
       update(value) { action = 'update'; payload = value; return query },
       delete() { action = 'delete'; return query },
       eq: (column, expected) => where(column, (value) => value === expected),
+      neq: (column, expected) => where(column, (value) => value !== expected),
       in: (column, list) => where(column, (value) => list.includes(value)),
       gte: (column, limitValue) => where(column, (value) => value >= limitValue),
       lte: (column, limitValue) => where(column, (value) => value <= limitValue),

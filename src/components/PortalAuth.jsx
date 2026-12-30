@@ -96,10 +96,10 @@ export default function PortalAuth() {
         window.location.hash = '#/employee/dashboard'
         return false
       }
-      return rejectSession('Office employees sign in with the Employee login button.', isActive)
+      return rejectSession('Staff accounts sign in with Staff Login.', isActive)
     }
-    if ((requestedRole === 'admin' && !isStaff) || (requestedRole === 'candidate' && data.role !== 'candidate')) {
-      return rejectSession('This account does not have permission to access that portal.', isActive)
+    if (requestedRole === 'candidate' && data.role !== 'candidate') {
+      return rejectSession('Staff accounts sign in with Staff Login.', isActive)
     }
 
     setProfile(data)
@@ -232,7 +232,7 @@ export default function PortalAuth() {
       setError('Unable to sign in. Check your credentials and confirm your email address.')
       return
     }
-    await authorizeSession(data.session, role)
+    await authorizeSession(data.session, 'candidate')
   }
 
   async function handleForgotPassword() {
@@ -277,6 +277,10 @@ export default function PortalAuth() {
     setProfile(null)
     setPreviewMode(false)
     setError('')
+    if (role === 'admin') {
+      setRole('candidate')
+      window.location.hash = '#/employee/login'
+    }
   }
 
   if (previewMode || (session && profile && role === 'admin')) {
@@ -303,16 +307,9 @@ export default function PortalAuth() {
 
       <div className="auth__panel">
         <div className="auth__top">
-          <div><p>{mode === 'login' ? 'Secure portal' : mode === 'reset' ? 'Account recovery' : 'Candidate registration'}</p><h2>{mode === 'login' ? 'Sign in' : mode === 'reset' ? 'Reset password' : 'Create profile'}</h2></div>
+          <div><p>{mode === 'login' ? 'Secure portal' : mode === 'reset' ? 'Account recovery' : 'Candidate registration'}</p><h2>{mode === 'login' ? 'Candidate Login' : mode === 'reset' ? 'Reset password' : 'Create profile'}</h2></div>
           <div className="auth__seal" aria-hidden="true">RPSL</div>
         </div>
-
-        {mode === 'login' && (
-          <div className="auth__tabs" role="tablist" aria-label="Sign in type">
-            <button type="button" role="tab" aria-selected={role === 'candidate'} className={role === 'candidate' ? 'is-active' : ''} onClick={() => { setRole('candidate'); setError(''); setNotice('') }}>Candidate</button>
-            <button type="button" role="tab" aria-selected={role === 'admin'} className={role === 'admin' ? 'is-active' : ''} onClick={() => { setRole('admin'); setError(''); setNotice('') }}>Admin</button>
-          </div>
-        )}
 
         <form className="auth__form" onSubmit={handleSubmit} noValidate>
           {mode === 'register' && <>
@@ -321,8 +318,8 @@ export default function PortalAuth() {
             <label>Candidate category<select name="category" defaultValue="GP Rating"><option>GP Rating</option><option>Open CDC</option><option>Deck</option><option>Engine</option></select></label>
             <label>Applying for<select name="vacancy_id" defaultValue=""><option value="">Register without a vacancy</option>{vacancies.map((vacancy) => <option value={vacancy.id} key={vacancy.id}>{vacancy.job_title}{vacancy.location ? ` · ${vacancy.location}` : ''}</option>)}</select></label>
           </>}
-          {mode !== 'reset' && <label>{mode === 'register' || role === 'candidate' ? 'Email address' : 'Admin email'}
-            <input name={mode === 'register' ? 'email' : 'identity'} type="email" placeholder={role === 'admin' ? 'admin@rpsl.com' : 'you@example.com'} autoComplete="email" />
+          {mode !== 'reset' && <label>Email address
+            <input name={mode === 'register' ? 'email' : 'identity'} type="email" placeholder="you@example.com" autoComplete="email" />
           </label>}
           <label>{mode === 'reset' ? 'New password' : 'Password'}
             <span className="auth__password-field">
@@ -336,12 +333,13 @@ export default function PortalAuth() {
           <button className="auth__submit" type="submit" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Sign in securely' : 'Create candidate profile'}<span><ArrowRight /></span></button>
         </form>
 
-        {role === 'candidate' && mode === 'login' && <p className="auth__register">New to RPSL? <button type="button" onClick={() => { setMode('register'); setError(''); setNotice('') }}>Create a candidate profile</button></p>}
+        {mode === 'login' && <p className="auth__register">RPSL employee, HR or admin? <a href="#/employee/login">Staff Login</a></p>}
+        {mode === 'login' && <p className="auth__register">New to RPSL? <button type="button" onClick={() => { setMode('register'); setError(''); setNotice('') }}>Create a candidate profile</button></p>}
         {mode === 'register' && <p className="auth__register">Already registered? <button type="button" onClick={() => { setMode('login'); setError(''); setNotice('') }}>Return to sign in</button></p>}
 
         {mode === 'login' && <DemoLoginButton />}
 
-        {!isSupabaseConfigured && mode === 'login' && role === 'admin' && (
+        {!isSupabaseConfigured && mode === 'login' && (
           <div className="auth__preview-warning"><strong>Setup required for secure access</strong><span>Connect Supabase to sign in. The preview below contains sample records only.</span><button type="button" onClick={() => setPreviewMode(true)}>Preview admin dashboard</button></div>
         )}
       </div>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { HR_ROLES } from '../lib/employeeAccess.js'
 import HRWorkspace, { HR_SECTIONS } from './hr/HRWorkspace.jsx'
+import { APPROVER_ROLES, approvalEnabled, vacancyState } from '../lib/vacancyApproval.js'
 import './AdminDashboard.css'
 
 const stages = ['New Application', 'Under Review', 'Documents Pending', 'Documents Verified', 'Shortlisted', 'Interview Scheduled', 'Selected', 'Rejected', 'On Hold']
@@ -112,6 +113,9 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
   const [showUploadForm, setShowUploadForm] = useState(false)
   const [moduleRecords, setModuleRecords] = useState({})
   const [moduleErrors, setModuleErrors] = useState({})
+  const [approvalOn, setApprovalOn] = useState(previewMode)
+  const [permissions, setPermissions] = useState([])
+  const approver = previewMode || APPROVER_ROLES.includes(role)
 
   const loadData = useCallback(async () => {
     if (previewMode || !supabase) {
@@ -126,7 +130,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
           .order('created_at', { ascending: false }),
         supabase
           .from('vacancies')
-          .select('id,vacancy_code,job_title,department,location,openings,status,applications(count)')
+          .select('*,applications(count)')
           .order('created_at', { ascending: false }),
       ])
 
@@ -137,6 +141,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
 
       setCandidates(candidateResult.data.map(normalizeCandidate))
       setVacancies(vacancyResult.data)
+      setApprovalOn(await approvalEnabled())
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : 'Unable to load recruitment data.')
     } finally {
@@ -162,7 +167,9 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
     if (!config || previewMode || !supabase) return undefined
 
     let active = true
-    supabase.from(config[0]).select(config[1]).order('created_at', { ascending: false }).limit(100)
+    let query = supabase.from(config[0]).select(config[1])
+    if (config[0] === 'profiles') query = query.neq('role', 'candidate')
+    query.order('created_at', { ascending: false }).limit(100)
       .then(({ data, error: queryError }) => {
         if (!active) return
         if (queryError) {
@@ -177,6 +184,57 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
       })
     return () => { active = false }
   }, [section, previewMode])
+
+  useEffect(() => {
+    if (section !== 'Admin & Employee Management' || !approver || !approvalOn || !supabase) return
+    supabase.from('staff_permissions').select('profile_id,recruitment,documents')
+      .then(({ data }) => setPermissions(data || []))
+  }, [section, approver, approvalOn])
+
+  async function togglePermission(profileId, key) {
+    const current = permissions.find((item) => item.profile_id === profileId)
+    const next = { profile_id: profileId, recruitment: false, documents: false, ...current, [key]: !current?.[key] }
+    const values = { recruitment: next.recruitment, documents: next.documents, updated_by: user?.id }
+    const { error: saveError } = current
+      ? await supabase.from('staff_permissions').update(values).eq('profile_id', profileId)
+      : await supabase.from('staff_permissions').insert({ profile_id: profileId, ...values })
+    if (saveError) {
+      setToast(`Could not change access: ${saveError.message}`)
+      return
+    }
+    setPermissions((list) => [...list.filter((item) => item.profile_id !== profileId), next])
+    setToast('Access updated.')
+  }
+
+  async function reviewVacancy(vacancy, decision, remarks) {
+    if (decision !== 'approved' && !remarks.trim()) {
+      setToast('Write a remark so the employee knows what to change.')
+      return
+    }
+    const values = { approval_status: decision, admin_remarks: remarks.trim() || null, status: decision === 'approved' ? 'Open' : 'Draft' }
+    if (previewMode || !supabase) {
+      setVacancies((current) => current.map((item) => item.id === vacancy.id ? { ...item, ...values } : item))
+      setToast('Preview only — changes are not saved.')
+      return
+    }
+    const { error: updateError } = await supabase.from('vacancies').update(values).eq('id', vacancy.id)
+    if (updateError) {
+      setToast(`Could not save the decision: ${updateError.message}`)
+      return
+    }
+    await loadData()
+    setToast(decision === 'approved' ? 'Approved and published.' : 'Sent back to the employee.')
+  }
+
+  async function submitVacancy(vacancy) {
+    const { error: updateError } = await supabase.from('vacancies').update({ approval_status: 'pending_approval' }).eq('id', vacancy.id)
+    if (updateError) {
+      setToast(`Could not submit: ${updateError.message}`)
+      return
+    }
+    await loadData()
+    setToast('Sent to Main Admin for approval.')
+  }
 
   async function refreshData() {
     setError('')
@@ -215,9 +273,11 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
   const totalCandidates = candidates.length
   const activeVacancies = vacancies.filter((vacancy) => vacancy.status === 'Open').length
   const showHr = previewMode || HR_ROLES.includes(role)
-  const navItems = showHr
+  let navItems = showHr
     ? [...sidebarItems.filter((item) => item.group !== 'Account'), ...hrItems, ...sidebarItems.filter((item) => item.group === 'Account')]
     : sidebarItems
+  if (!previewMode) navItems = [...navItems, { label: 'My attendance', icon: 'clock', group: 'Account', href: '#/employee/dashboard' }]
+  const pendingVacancies = vacancies.filter((vacancy) => vacancy.approval_status === 'pending_approval').length
   const hrSection = showHr ? hrItems.find((item) => item.label === section)?.hrKey : undefined
   const navGroups = [...new Set(navItems.map((item) => item.group))]
   const moduleLoading = !previewMode
@@ -264,6 +324,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
       status: 'Open',
       created_by: user?.id,
     }
+    if (approvalOn && !approver) Object.assign(vacancy, { status: 'Draft', approval_status: 'pending_approval' })
     if (previewMode || !supabase) {
       setVacancies((current) => [{ ...vacancy, id: `preview-${Date.now()}`, vacancy_code: 'PREVIEW', applications: [{ count: 0 }] }, ...current])
       setToast('Preview only — vacancy was not saved.')
@@ -277,7 +338,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
     }
     await loadData()
     setShowVacancyForm(false)
-    setToast('Vacancy created.')
+    setToast(vacancy.status === 'Draft' ? 'Sent to Main Admin for approval.' : 'Vacancy published.')
   }
 
   async function toggleVacancy(vacancy) {
@@ -340,6 +401,11 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
   }
 
   async function updateDocumentVerification(record, verification_status) {
+    let remarks = null
+    if (verification_status === 'Rejected') {
+      remarks = window.prompt('What should the candidate correct? They will see this.', record.verification_remarks || '')
+      if (remarks === null) return
+    }
     if (previewMode || !supabase) {
       setToast('Preview only — verification changes are not saved.')
       return
@@ -348,6 +414,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
       .from('candidate_documents')
       .update({
         verification_status,
+        verification_remarks: remarks,
         verified_by: user?.id || null,
         verified_at: verification_status === 'Pending' ? null : new Date().toISOString(),
       })
@@ -445,7 +512,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
             <div className="rms-navigation__group" key={group}>
               <p>{group}</p>
               {navItems.filter((item) => item.group === group).map((item) => (
-                <button key={item.label} className={section === item.label ? 'is-active' : ''} type="button" title={item.label} aria-label={item.label} onClick={() => setSection(item.label)}>
+                <button key={item.label} className={section === item.label ? 'is-active' : ''} type="button" title={item.label} aria-label={item.label} onClick={() => item.href ? window.location.assign(item.href) : setSection(item.label)}>
                   <Icon name={item.icon} /><span>{item.label}</span>
                 </button>
               ))}
@@ -485,6 +552,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
 
           {section === 'Dashboard' && !loading && (
             <>
+              {approver && pendingVacancies > 0 && <button type="button" className="rms-approval-banner" onClick={() => setSection('Vacancy Management')}><strong>{pendingVacancies} {pendingVacancies === 1 ? 'vacancy needs' : 'vacancies need'} your approval</strong><span>Review →</span></button>}
               <div className="rms-stat-grid">
                 <StatCard label="Registered candidates" value={totalCandidates} change="Candidate profiles" icon="users" tone="blue" />
                 <StatCard label="Open vacancies" value={activeVacancies} change={`${vacancies.length} total roles`} icon="briefcase" tone="teal" />
@@ -536,8 +604,12 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
                   <div className="rms-vacancy-title"><small>{vacancy.vacancy_code || 'RPSL ROLE'} · {vacancy.department}</small><strong>{vacancy.job_title}</strong><span>{vacancy.location || 'Location to be confirmed'}</span></div>
                   <div><small>Open positions</small><strong>{vacancy.openings}</strong></div>
                   <div><small>Applications</small><strong>{vacancy.applications?.[0]?.count ?? 0}</strong></div>
-                  <span className={`rms-status ${vacancy.status === 'Open' ? 'status-selected' : 'status-on-hold'}`}>{vacancy.status}</span>
-                  <button className="rms-button rms-button--secondary" type="button" onClick={() => toggleVacancy(vacancy)}>{vacancy.status === 'Open' ? 'Close' : 'Publish'}</button>
+                  <span className={`rms-status ${vacancyState(vacancy).tone}`}>{vacancyState(vacancy).label}</span>
+                  {approvalOn && vacancy.approval_status === 'pending_approval'
+                    ? approver ? <ApprovalBox vacancy={vacancy} onDecide={reviewVacancy} /> : <small className="rms-approval-note">With Main Admin</small>
+                    : !approvalOn || approver || vacancy.status === 'Open'
+                      ? <button className="rms-button rms-button--secondary" type="button" onClick={() => toggleVacancy(vacancy)}>{vacancy.status === 'Open' ? 'Close' : 'Publish'}</button>
+                      : <button className="rms-button rms-button--secondary" type="button" onClick={() => submitVacancy(vacancy)}>Submit for approval</button>}
                 </article>)}
                 {vacancies.length === 0 && <EmptyState title="No vacancies yet" message="Create a vacancy to begin receiving applications." />}
               </div>
@@ -553,13 +625,13 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
           )}
 
           {!hrSection && !['Dashboard', 'Candidate Management', 'Applications', 'Vacancy Management'].includes(section) && (
-            <ModuleView section={section} previewMode={previewMode} rows={moduleRecords[section] || []} error={moduleErrors[section] || ''} loading={moduleLoading} onOpenFile={openPrivateFile} onVerify={updateDocumentVerification} onUpload={() => setShowUploadForm(true)} candidates={candidates} countStage={countStage} />
+            <ModuleView section={section} previewMode={previewMode} rows={moduleRecords[section] || []} error={moduleErrors[section] || ''} loading={moduleLoading} onOpenFile={openPrivateFile} onVerify={updateDocumentVerification} onUpload={() => setShowUploadForm(true)} candidates={candidates} countStage={countStage} permissions={permissions} onTogglePermission={approver && approvalOn && !previewMode ? togglePermission : null} />
           )}
         </main>
       </div>
 
       {selected && <CandidateDrawer candidate={selected} onClose={() => setSelected(null)} onStageChange={changeStage} onSaveRemarks={saveRemarks} />}
-      {showVacancyForm && <VacancyModal onClose={() => setShowVacancyForm(false)} onSubmit={addVacancy} />}
+      {showVacancyForm && <VacancyModal needsApproval={approvalOn && !approver} onClose={() => setShowVacancyForm(false)} onSubmit={addVacancy} />}
       {showUploadForm && <FileUploadModal candidates={candidates} section={section} onClose={() => setShowUploadForm(false)} onSubmit={uploadCandidateFile} />}
       {toast && <div className="rms-toast" role="status">{toast}</div>}
     </section>
@@ -649,7 +721,21 @@ function CandidateDrawer({ candidate, onClose, onStageChange, onSaveRemarks }) {
   </div>
 }
 
-function VacancyModal({ onClose, onSubmit }) {
+function ApprovalBox({ vacancy, onDecide }) {
+  const [remarks, setRemarks] = useState('')
+  return <div className="rms-approval">
+    <p>{[vacancy.qualification, vacancy.salary_min && `Salary ${vacancy.salary_min}–${vacancy.salary_max || ''}`, vacancy.application_deadline && `Apply by ${formatDate(vacancy.application_deadline)}`, vacancy.required_documents?.length && `Documents: ${vacancy.required_documents.join(', ')}`].filter(Boolean).join(' · ')}</p>
+    {vacancy.description && <p>{vacancy.description}</p>}
+    <input value={remarks} onChange={(event) => setRemarks(event.target.value)} placeholder="Remark for the employee" aria-label={`Remark for ${vacancy.job_title}`} />
+    <div>
+      <button type="button" className="rms-button rms-button--primary" onClick={() => onDecide(vacancy, 'approved', remarks)}>Approve &amp; publish</button>
+      <button type="button" className="rms-button rms-button--secondary" onClick={() => onDecide(vacancy, 'changes_requested', remarks)}>Request changes</button>
+      <button type="button" className="rms-button rms-button--secondary" onClick={() => onDecide(vacancy, 'rejected', remarks)}>Reject</button>
+    </div>
+  </div>
+}
+
+function VacancyModal({ needsApproval, onClose, onSubmit }) {
   return <div className="rms-modal-layer" role="dialog" aria-modal="true" aria-label="Create vacancy">
     <button className="rms-drawer-backdrop" type="button" onClick={onClose} aria-label="Close vacancy form" />
     <form className="rms-modal" onSubmit={onSubmit}>
@@ -657,7 +743,7 @@ function VacancyModal({ onClose, onSubmit }) {
       <label>Job title<input required name="job_title" placeholder="e.g. GP Rating Trainee" /></label>
       <div className="rms-modal__row"><label>Department<select name="department"><option>Deck</option><option>Engine</option><option>Offshore</option><option>Support</option></select></label><label>Openings<input required min="1" type="number" name="openings" defaultValue="1" /></label></div>
       <label>Location<input name="location" placeholder="Vessel or port location" /></label>
-      <footer><button className="rms-button rms-button--secondary" type="button" onClick={onClose}>Cancel</button><button className="rms-button rms-button--primary" type="submit">Publish vacancy</button></footer>
+      <footer><button className="rms-button rms-button--secondary" type="button" onClick={onClose}>Cancel</button><button className="rms-button rms-button--primary" type="submit">{needsApproval ? 'Send for approval' : 'Publish vacancy'}</button></footer>
     </form>
   </div>
 }
@@ -684,7 +770,7 @@ function EmptyState({ title, message }) {
   return <div className="rms-empty"><span><Icon name="file" /></span><strong>{title}</strong><p>{message}</p></div>
 }
 
-function ModuleView({ section, previewMode, rows, error, loading, onOpenFile, onVerify, onUpload, candidates, countStage }) {
+function ModuleView({ section, previewMode, rows, error, loading, onOpenFile, onVerify, onUpload, candidates, countStage, permissions = [], onTogglePermission }) {
   const fileSection = ['CV Management', 'Document Management', 'Selfie / Photo Gallery', 'Document Verification'].includes(section)
 
   if (section === 'Reports & Analytics') {
@@ -734,7 +820,7 @@ function ModuleView({ section, previewMode, rows, error, loading, onOpenFile, on
   }
 
   if (section === 'Admin & Employee Management') {
-    return <section className="rms-card rms-module-table">{error && <div className="rms-alert" role="alert">{error}</div>}<div className="rms-card__heading"><div><h2>Admin & employee management</h2><p>Account roles and status; create staff accounts through the trusted Supabase admin console</p></div></div>{rows.length ? <div className="rms-table-wrap"><table className="rms-table"><thead><tr><th>Employee</th><th>Email</th><th>Role</th><th>Account</th></tr></thead><tbody>{rows.map((row) => <tr key={row.id}><td>{row.full_name || '—'}</td><td>{row.email}</td><td><span className="rms-status status-shortlisted">{row.role.replaceAll('_', ' ')}</span></td><td>{row.is_active ? 'Active' : 'Disabled'}</td></tr>)}</tbody></table></div> : <EmptyState title="No staff accounts found" message="Provision staff accounts through Supabase Auth, then assign a role in the profiles table." />}</section>
+    return <section className="rms-card rms-module-table">{error && <div className="rms-alert" role="alert">{error}</div>}<div className="rms-card__heading"><div><h2>Admin & employee management</h2><p>Account roles and status; create staff accounts through the trusted Supabase admin console</p></div></div>{rows.length ? <div className="rms-table-wrap"><table className="rms-table"><thead><tr><th>Employee</th><th>Email</th><th>Role</th><th>Account</th>{onTogglePermission && <th>Recruitment access</th>}</tr></thead><tbody>{rows.map((row) => <tr key={row.id}><td>{row.full_name || '—'}</td><td>{row.email}</td><td><span className="rms-status status-shortlisted">{row.role.replaceAll('_', ' ')}</span></td><td>{row.is_active ? 'Active' : 'Disabled'}</td>{onTogglePermission && <td>{row.role === 'employee' ? [['recruitment', 'Vacancies & CVs'], ['documents', 'Verify documents']].map(([key, label]) => <label className="rms-permission" key={key}><input type="checkbox" checked={Boolean(permissions.find((item) => item.profile_id === row.id)?.[key])} onChange={() => onTogglePermission(row.id, key)} />{label}</label>) : '—'}</td>}</tr>)}</tbody></table></div> : <EmptyState title="No staff accounts found" message="Provision staff accounts through Supabase Auth, then assign a role in the profiles table." />}</section>
   }
 
   const title = section === 'My Profile' ? 'My Profile' : section

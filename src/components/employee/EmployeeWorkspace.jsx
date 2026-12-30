@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { supabase } from '../../lib/supabase.js'
+import { APPROVER_ROLES } from '../../lib/vacancyApproval.js'
+import Recruitment from './Recruitment.jsx'
 import { DEFAULT_TIMEZONE, monthStart, todayInZone } from '../../lib/attendance.js'
 import { canManageEmployees } from '../../lib/employeeAccess.js'
 import { useCalendar, useNow } from './useEmployeeData.js'
@@ -21,6 +24,7 @@ const titles = {
   'employee/attendance': 'My Attendance',
   'employee/leave': 'Leave',
   'employee/corrections': 'Corrections',
+  'employee/work': 'Recruitment work',
   'employee/profile': 'My Profile',
 }
 
@@ -28,6 +32,7 @@ const descriptions = {
   'employee/attendance': 'Your calendar and punch history.',
   'employee/leave': 'Apply for leave and follow your requests.',
   'employee/corrections': 'Fix a missed or wrong punch.',
+  'employee/work': 'Vacancies, candidates and documents assigned to you.',
   'employee/profile': 'Your employee details.',
 }
 
@@ -41,7 +46,18 @@ export default function EmployeeWorkspace({ route, profile, employee, settings, 
   const current = useCalendar(currentMonth, version)
   const todayRow = current.days.find((day) => day.calendar_date === today) || null
   const refresh = () => setVersion((value) => value + 1)
-  const page = titles[route] ? route : 'employee/dashboard'
+  // Recruitment work appears only for staff Main Admin has given access to.
+  const approver = APPROVER_ROLES.includes(profile.role)
+  const [grant, setGrant] = useState(null)
+  useEffect(() => {
+    if (approver) return
+    supabase.from('staff_permissions').select('recruitment,documents').eq('profile_id', profile.id).maybeSingle()
+      .then(({ data }) => setGrant(data || {}))
+  }, [approver, profile.id])
+  const access = approver ? { recruitment: true, documents: true } : grant || {}
+  const canWork = Boolean(access.recruitment || access.documents)
+  const groups = canWork ? [navigation[0], navigation[1], { group: 'Recruitment', items: [['employee/work', 'Recruitment work', '⚓']] }, navigation[2]] : navigation
+  const page = titles[route] && (route !== 'employee/work' || canWork) ? route : 'employee/dashboard'
   const name = employee.full_name || profile.full_name || profile.email
   const initials = name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()
 
@@ -55,7 +71,7 @@ export default function EmployeeWorkspace({ route, profile, employee, settings, 
           <button type="button" className="emp-sidebar__toggle" aria-expanded={menuOpen} aria-label="Toggle menu" onClick={() => setMenuOpen((open) => !open)}>☰</button>
         </div>
         <nav aria-label="Employee sections" onClick={() => setMenuOpen(false)}>
-          {navigation.map((section) => (
+          {groups.map((section) => (
             <div key={section.group} className="emp-nav__group">
               <p>{section.group}</p>
               {section.items.map(([path, label, icon]) => (
@@ -94,12 +110,13 @@ export default function EmployeeWorkspace({ route, profile, employee, settings, 
           {page === 'employee/leave' && <MyLeave {...shared} />}
           {page === 'employee/corrections' && <MyCorrections {...shared} />}
           {page === 'employee/profile' && <MyProfile {...shared} />}
+          {page === 'employee/work' && <Recruitment profile={profile} access={access} />}
         </div>
       </div>
 
       <BottomTabs
         label="Employee tabs"
-        tabs={[['employee/dashboard', 'Home', 'home'], ['employee/attendance', 'Attendance', 'attendance'], ['employee/leave', 'Leave', 'leave'], ['employee/corrections', 'Fix', 'fix'], ['employee/profile', 'Profile', 'profile']]
+        tabs={[['employee/dashboard', 'Home', 'home'], ['employee/attendance', 'Attendance', 'attendance'], ['employee/leave', 'Leave', 'leave'], ['employee/corrections', 'Fix', 'fix'], ...(canWork ? [['employee/work', 'Work', 'applications']] : []), ['employee/profile', 'Profile', 'profile']]
           .map(([path, label, icon]) => ({ label, icon, active: page === path, onSelect: () => { setMenuOpen(false); window.location.hash = `#/${path}` } }))}
       />
     </div>

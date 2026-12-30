@@ -21,7 +21,7 @@ const validPages = ['home', 'services', 'vacancies', 'network', 'about', 'fleet'
 // HR portal sections, served at #/admin/<section>. The recruitment dashboard
 // itself stays at #/login.
 const hrAdminPages = ['admin/hr', 'admin/employees', 'admin/attendance', 'admin/leaves', 'admin/corrections', 'admin/payroll', 'admin/announcements', 'admin/holidays', 'admin/settings', 'admin/reports']
-const employeePages = ['employee/login', 'employee/hr-login', 'employee/set-password', 'employee/dashboard', 'employee/attendance', 'employee/leave', 'employee/corrections', 'employee/profile']
+const employeePages = ['employee/login', 'employee/hr-login', 'employee/set-password', 'employee/dashboard', 'employee/attendance', 'employee/leave', 'employee/corrections', 'employee/work', 'employee/profile']
 
 function getPage() {
   const params = new URLSearchParams(window.location.search)
@@ -57,8 +57,8 @@ export default function App() {
       about: 'RPSL Careers — Open CDC Candidates',
       fleet: 'RPSL — Our Managed Vessels',
       login: 'RPSL Portal — Secure Sign In',
-      'employee/login': 'RPSL Employee — Sign In',
-      'employee/hr-login': 'RPSL HR — Sign In',
+      'employee/login': 'RPSL Staff — Sign In',
+      'employee/hr-login': 'RPSL Staff — Sign In',
       'employee/set-password': 'RPSL Employee — Set Password',
       'employee/dashboard': 'RPSL Employee — Dashboard',
       'employee/attendance': 'RPSL Employee — Attendance',

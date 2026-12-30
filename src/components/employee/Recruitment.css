@@ -1,0 +1,23 @@
+.rec, .rec-grid { display: grid; gap: 14px; align-content: start; }
+.rec-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); align-items: start; }
+html .rec .att-card { margin: 0; }
+.rec-tabs { display: flex; gap: 6px; padding: 5px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 999px; background: rgba(255, 255, 255, .1); }
+.rec-tabs button { flex: 1; min-height: 40px; border-radius: 999px; color: #dbe8ff; font-weight: 600; font-size: 14px; }
+.rec-tabs button.is-active { background: #fff; color: #0b1f3a; }
+.rec-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; color: #dbe8ff; font-size: 14px; }
+.rec-card { display: grid; gap: 10px; }
+.rec-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.rec-card__head strong { display: block; }
+.rec-card small { color: #5a6b80; font-size: 12px; }
+.rec-card summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+.rec-card details .att-form { margin-top: 10px; }
+.rec-chip { flex: none; padding: 4px 9px; border-radius: 999px; background: #e9eef5; color: #33475e; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.rec-chip.status-selected, .rec-chip.status-documents-verified, .rec-chip.status-shortlisted { background: #dcf5e6; color: #12693a; }
+.rec-chip.status-documents-pending, .rec-chip.status-under-review { background: #fdeed3; color: #8a5300; }
+.rec-chip.status-rejected { background: #fde2e1; color: #a1231d; }
+.rec-link { justify-self: start; color: #1662c4; font-weight: 600; font-size: 13px; text-align: left; overflow-wrap: anywhere; }
+.rec-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.rec-form__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.rec-warning { padding: 9px 11px; border-radius: 9px; background: #fdeed3; color: #7a4a00; font-size: 13px; }
+.rec-message { padding: 10px 12px; border-radius: 10px; background: #dcf5e6; color: #12693a; font-size: 14px; }
+.rec-message.is-error { background: #fde2e1; color: #a1231d; }

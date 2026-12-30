@@ -47,6 +47,7 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
   const [candidate, setCandidate] = useState(null)
   const [form, setForm] = useState(null)
   const [applications, setApplications] = useState([])
+  const [alerts, setAlerts] = useState([])
   const [vacancies, setVacancies] = useState([])
   const [files, setFiles] = useState({ documents: [], cv: null, photo: null })
   const [photoUrl, setPhotoUrl] = useState('')
@@ -96,6 +97,8 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
         supabase.from('vacancies').select('id,job_title,department,location,openings').eq('status', 'Open').order('created_at', { ascending: false }),
         loadApplications(),
         loadFiles(data.id),
+        supabase.from('notifications').select('id,title,message,created_at').eq('profile_id', user.id).order('created_at', { ascending: false }).limit(5)
+          .then(({ data: rows }) => { if (active) setAlerts(rows || []) }),
       ])
       if (!active) return
       if (openVacancies.error) setError(`Unable to load vacancies: ${openVacancies.error.message}`)
@@ -321,6 +324,14 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
               <div><b>{completion}%</b><span>Profile complete</span></div>
             </div>
 
+            {alerts.length > 0 && <section className="cd-panel" aria-label="Notifications">
+              <h2>Notifications</h2>
+              {alerts.map((alert) => (
+                <article className="cd-row" key={alert.id}>
+                  <div><strong>{alert.title}</strong><small>{alert.message} · {formatDate(alert.created_at)}</small></div>
+                </article>
+              ))}
+            </section>}
             <div className="cd-cards">
               {cards.map(([key, title, description]) => (
                 <button type="button" className="cd-card" key={key} onClick={() => open(key)}>
