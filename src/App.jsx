@@ -82,6 +82,14 @@ export default function App() {
   const isEmployeeRoute = page.startsWith('employee/')
   const isEmployeeAdminRoute = hrAdminPages.includes(page)
 
+  // One key per portal, so switching tabs inside a portal keeps it on screen
+  // instead of rebuilding it and checking the session again.
+  const view = isEmployeeAdminRoute
+    ? 'hr'
+    : isEmployeeRoute && !['employee/login', 'employee/hr-login', 'employee/set-password'].includes(page)
+      ? 'employee'
+      : page
+
   return (
     <>
       <a
@@ -98,7 +106,7 @@ export default function App() {
       <DemoBar page={page} />
       <Navbar page={page} />
       <main id="main" tabIndex="-1">
-        <ErrorBoundary key={page}>
+        <ErrorBoundary key={view} resetKey={page}>
           <Suspense fallback={<PageLoading />}>
             {page === 'login'
               ? <AuthPanel />

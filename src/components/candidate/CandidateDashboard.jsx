@@ -116,7 +116,7 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
     setMenuOpen(false)
     setError('')
     setNotice('')
-    window.scrollTo({ top: 0 })
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
   // Shows errors from the network as a message instead of failing silently.

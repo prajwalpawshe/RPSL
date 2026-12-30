@@ -1,5 +1,3 @@
-import { useEffect, useState } from 'react'
-
 // Floating app-style tab bar, shown on phones only (see styles/glass.css).
 const icons = {
   home: <path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6" />,
@@ -14,23 +12,12 @@ const icons = {
   more: <path d="M5 7h14M5 12h14M5 17h14" />,
 }
 
-// Pages remount when the route changes, so the last highlighted tab is kept
-// here to let the highlight slide from it to the new one.
-const lastIndex = new Map()
-
 export default function BottomTabs({ label, tabs }) {
   const active = tabs.findIndex((tab) => tab.active)
-  const [position, setPosition] = useState(() => lastIndex.get(label) ?? active)
-
-  useEffect(() => {
-    lastIndex.set(label, active)
-    const frame = window.requestAnimationFrame(() => setPosition(active))
-    return () => window.cancelAnimationFrame(frame)
-  }, [label, active])
 
   return (
-    <nav className="app-tabs" aria-label={label} style={{ '--count': tabs.length, '--index': Math.max(position, 0) }}>
-      {position >= 0 && <i className="app-tabs__highlight" aria-hidden="true" />}
+    <nav className="app-tabs" aria-label={label} style={{ '--count': tabs.length, '--index': Math.max(active, 0) }}>
+      {active >= 0 && <i className="app-tabs__highlight" aria-hidden="true" />}
       {tabs.map((tab) => (
         <button type="button" key={tab.label} className={tab.active ? 'is-active' : ''} aria-current={tab.active ? 'page' : undefined} onClick={tab.onSelect}>
           <svg viewBox="0 0 24 24" aria-hidden="true">{icons[tab.icon]}</svg>

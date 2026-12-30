@@ -13,6 +13,10 @@ export default class ErrorBoundary extends Component {
     return { error }
   }
 
+  componentDidUpdate(previous) {
+    if (this.state.error && previous.resetKey !== this.props.resetKey) this.setState({ error: null })
+  }
+
   componentDidCatch(error, info) {
     console.error('RPSL page error', error, info?.componentStack)
   }

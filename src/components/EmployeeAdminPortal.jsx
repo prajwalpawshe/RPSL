@@ -149,7 +149,7 @@ export default function EmployeeAdminPortal({ route }) {
           ...[['overview', 'Home', 'home'], ['employees', 'People', 'people'], ['attendance', 'Attendance', 'attendance'], ['leaves', 'Leave', 'leave']]
             .map(([key, label, icon]) => ({ label, icon, active: !menuOpen && section === key, onSelect: () => { setMenuOpen(false); window.location.hash = hrHref(key) } })),
           // The remaining sections are in the menu at the top of the page.
-          { label: 'More', icon: 'more', active: menuOpen || !['overview', 'employees', 'attendance', 'leaves'].includes(section), onSelect: () => { setMenuOpen((open) => !open); window.scrollTo({ top: 0 }) } },
+          { label: 'More', icon: 'more', active: menuOpen || !['overview', 'employees', 'attendance', 'leaves'].includes(section), onSelect: () => { setMenuOpen((open) => !open); window.scrollTo({ top: 0, behavior: 'instant' }) } },
         ]}
       />
     </div>
