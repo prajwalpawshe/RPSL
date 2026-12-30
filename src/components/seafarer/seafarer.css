@@ -30,3 +30,14 @@
 .rms-drawer .sf-info dl { display: grid; }
 .rms-drawer .sf-info dl > div { display: block; padding: 0; border: 0; }
 .rms-drawer .sf-info dd { text-align: left; }
+.sf-selfie figure { margin: 0 0 14px; }
+.sf-selfie figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.sf-selfie video, .sf-selfie img { display: block; width: 100%; max-width: 300px; aspect-ratio: 1; object-fit: cover; border-radius: 16px; background: #0b1830; }
+/* The preview is mirrored, as in a phone's front camera. */
+.sf-selfie video { margin-bottom: 14px; transform: scaleX(-1); }
+.sf-selfie__shot { margin-bottom: 14px; }
+.sf-selfie__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.sf-faces { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.sf-faces figure { margin: 0; }
+.sf-faces img { display: block; width: 130px; height: 130px; object-fit: cover; border-radius: 12px; }
+.sf-faces figcaption { max-width: 130px; margin-top: 4px; font-size: 11px; }

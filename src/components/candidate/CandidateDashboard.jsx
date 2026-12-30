@@ -7,6 +7,7 @@ import { toE164, verifiedPhoneOf } from '../../lib/phone.js'
 import './CandidateDashboard.css'
 import Accent from '../Accent.jsx'
 import SeafarerForm from '../seafarer/SeafarerForm.jsx'
+import LiveSelfie from '../seafarer/LiveSelfie.jsx'
 import ProgressTracker from '../seafarer/ProgressTracker.jsx'
 import VacancyFilters from '../seafarer/VacancyFilters.jsx'
 import { SEAFARER_DOCUMENTS, expiryState, filterVacancies, seafarerEnabled, selectVacancies } from '../../lib/seafarer.js'
@@ -450,6 +451,8 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
               <button type="submit" className="cd-button" disabled={busy === 'profile'}>{busy === 'profile' ? 'Saving…' : 'Save profile'}</button>
             </form>
           </section>}
+
+          {section === 'profile' && <LiveSelfie userId={user.id} candidateId={candidate.id} onSaved={() => loadFiles(candidate.id)} />}
 
           {section === 'profile' && seafarer && <SeafarerForm candidateId={candidate.id} />}
 

@@ -15,6 +15,7 @@ export function createDemoClient(role) {
   // The sample candidate has already verified their number.
   const mobile = role === 'candidate' && db.candidates.find((row) => row.id === 'c1')?.mobile
   if (mobile) Object.assign(session.user, { phone: mobile.replace(/\D/g, ''), phone_confirmed_at: now() })
+  const uploads = new Map()
   const punches = new Map() // `${employee}|${date}` -> attendance overrides
   let counter = 0
   const newId = () => `demo-new-${++counter}`
@@ -248,9 +249,9 @@ export function createDemoClient(role) {
     },
     storage: {
       from: () => ({
-        upload: async () => ok(),
+        upload: async (path, file) => { uploads.set(path, file); return ok() },
         remove: async () => ok(),
-        createSignedUrl: async (path) => ok({ signedUrl: URL.createObjectURL(new Blob([`Demo mode: "${path}" is a placeholder, not a real file.`], { type: 'text/plain' })) }),
+        createSignedUrl: async (path) => ok({ signedUrl: URL.createObjectURL(uploads.get(path) || new Blob([`Demo mode: "${path}" is a placeholder, not a real file.`], { type: 'text/plain' })) }),
       }),
     },
     functions: {
