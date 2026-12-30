@@ -84,3 +84,19 @@ body:has(.vacancy-board) .nav:not([class*="scrolled"]):not([class*="open"]) .nav
   html .rms-page-heading__actions .rms-button--primary { display: none; }
   html .rms-page-heading__actions:not(:has(a, span)) { display: none; }
 }
+
+/* Larger dashboard text on computer screens. Zoom is applied to the contents,
+   not the page, so full-height sidebars and layouts keep their size. */
+@media (min-width: 861px) {
+  html .rms-content, html .rms-topbar, html .rms-sidebar > *,
+  html .emp-content, html .emp-topbar, html .emp-sidebar > *,
+  html .cd-main, html .cd-sidebar > * { zoom: 1.15; }
+}
+@media (min-width: 1200px) {
+  html .rms-content, html .rms-topbar, html .rms-sidebar > *,
+  html .emp-content, html .emp-topbar, html .emp-sidebar > *,
+  html .cd-main, html .cd-sidebar > * { zoom: 1.25; }
+}
+
+/* No empty strip between the Recruitment menu and the page. */
+html .rms-shell.auth.auth--dashboard { gap: 0; }

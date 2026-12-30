@@ -1,0 +1,9 @@
+/* Space Grotesk for text, with Lobster picking out one word in headings. */
+html:root { --font-display: 'Space Grotesk', system-ui, 'Segoe UI', sans-serif; --font-body: 'Space Grotesk', system-ui, 'Segoe UI', sans-serif; --font-italic: 'Lobster', 'Segoe Script', cursive; }
+html body, html .cd, html .emp-shell, html .rms-shell { font-family: var(--font-body); }
+html h1, html h2, html h3 { font-family: var(--font-display); }
+html h1 em, html h2 em, html .accent { font-family: var(--font-italic); font-style: normal; font-weight: 400; letter-spacing: 0; text-transform: none; }
+html h1 em, html h2 em { color: #ff9a4a; }
+html .accent { padding-right: .06em; font-size: 1.18em; color: #ff9a4a; }
+/* Darker orange where the heading sits on a light card. */
+html .cd-panel .accent { color: #e35a12; }

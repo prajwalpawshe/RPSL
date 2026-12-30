@@ -6,6 +6,7 @@ import { DEFAULT_TIMEZONE, errorMessage } from '../../lib/attendance.js'
 import { ArrowRight, Logo } from '../icons.jsx'
 import '../AuthPanel.css'
 import '../attendance/attendance.css'
+import Accent from '../Accent.jsx'
 
 const video = `${import.meta.env.BASE_URL}ship-terminal.mp4`
 
@@ -150,7 +151,7 @@ export default function EmployeeLogin({ mode, notice = '', onEmployeeSignedIn })
 
       <div className="auth__copy emp-auth__copy">
         <p>{text.eyebrow}</p>
-        <h1>{text.title}</h1>
+        <h1><Accent>{text.title}</Accent></h1>
         <span>{text.intro}</span>
         <ul className="emp-auth__features">
           {text.features.map((feature, index) => (

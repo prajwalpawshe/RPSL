@@ -12,6 +12,7 @@ import MyProfile from './MyProfile.jsx'
 import MyCorrections from './MyCorrections.jsx'
 import NotificationBell from '../attendance/NotificationBell.jsx'
 import BottomTabs from '../BottomTabs.jsx'
+import Accent from '../Accent.jsx'
 
 const navigation = [
   { group: 'Overview', items: [['employee/dashboard', 'Dashboard', '▦']] },
@@ -102,7 +103,7 @@ export default function EmployeeWorkspace({ route, profile, employee, settings, 
         </header>
         <div className="emp-content">
           <header className="emp-heading">
-            <h1>{titles[page]}</h1>
+            <h1><Accent>{titles[page]}</Accent></h1>
             <p>{descriptions[page] || `Welcome back, ${name.split(' ')[0]}.`}</p>
           </header>
           {page === 'employee/dashboard' && <EmployeeDashboard {...shared} />}

@@ -5,6 +5,7 @@ import BottomTabs from '../BottomTabs.jsx'
 import PhoneVerify from './PhoneVerify.jsx'
 import { toE164, verifiedPhoneOf } from '../../lib/phone.js'
 import './CandidateDashboard.css'
+import Accent from '../Accent.jsx'
 
 const BUCKET = 'candidate-private'
 const PROFILE_COLUMNS = 'id,candidate_code,full_name,father_name,mother_name,date_of_birth,gender,mobile,alternate_mobile,email,address,city,state,pin_code,qualification,experience_months,skills,category'
@@ -339,7 +340,7 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
 
         {!loading && candidate && <>
           {section === 'home' && <>
-            <h1 className="cd-title">Here is an overview of the info you share with RPSL</h1>
+            <h1 className="cd-title">Here is an <span className="accent">overview</span> of the info you share with RPSL</h1>
             <section className="cd-hero">
               <div className="cd-hero__photo">
                 <Avatar url={photoUrl} name={name} className="cd-hero__avatar" />
@@ -385,7 +386,7 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
           {section === 'profile' && newPhone && <PhoneVerify key={newPhone} initialPhone={newPhone} onVerified={phoneVerified} onCancel={() => { setNewPhone(''); setForm((current) => ({ ...current, mobile: candidate.mobile })); setNotice('') }} cancelLabel="Keep my old number" />}
 
           {section === 'profile' && form && <section className="cd-panel">
-            <h1>My profile</h1>
+            <h1><Accent>My profile</Accent></h1>
             <p className="cd-hint">Fields marked * are required.</p>
             <form onSubmit={saveProfile}>
               <div className="cd-grid">
@@ -411,7 +412,7 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
           </section>}
 
           {section === 'vacancies' && <section className="cd-panel">
-            <h1>Open vacancies</h1>
+            <h1><Accent>Open vacancies</Accent></h1>
             {vacancies.length ? vacancies.map((vacancy) => (
               <article className="cd-row" key={vacancy.id}>
                 <div><strong>{vacancy.job_title}</strong><small>{vacancy.department} · {vacancy.location || 'Location to be confirmed'} · {vacancy.openings} opening(s)</small></div>
@@ -422,13 +423,13 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
           </section>}
 
           {section === 'applications' && <section className="cd-panel">
-            <h1>My applications</h1>
+            <h1><Accent>My applications</Accent></h1>
             <ApplicationList applications={applications} empty="You have no applications yet. Apply from the Vacancies section." />
           </section>}
 
           {section === 'documents' && <>
             <section className="cd-panel">
-              <h1>My CV</h1>
+              <h1><Accent>My CV</Accent></h1>
               {files.cv ? (
                 <article className="cd-row">
                   <div><strong>{files.cv.file_name}</strong><small>Uploaded {formatDate(files.cv.uploaded_at)} · Contact RPSL to replace it</small></div>

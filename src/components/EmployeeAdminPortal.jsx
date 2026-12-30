@@ -7,6 +7,7 @@ import HRWorkspace, { HR_SECTIONS } from './hr/HRWorkspace.jsx'
 import NotificationBell from './attendance/NotificationBell.jsx'
 import BottomTabs from './BottomTabs.jsx'
 import './EmployeePortal.css'
+import Accent from './Accent.jsx'
 
 const icons = { overview: '▦', employees: '◉', attendance: '◷', leaves: '✈', corrections: '✎', announcements: '✉', payroll: '₹', holidays: '☀', settings: '⚙' }
 
@@ -136,7 +137,7 @@ export default function EmployeeAdminPortal({ route }) {
         </header>
         <div className="emp-content">
           <header className="emp-heading">
-            <h1>{title}</h1>
+            <h1><Accent>{title}</Accent></h1>
             <p>{description}</p>
           </header>
           <HRWorkspace section={section} onNavigate={(key) => { window.location.hash = hrHref(key) }} />
@@ -160,7 +161,7 @@ function Notice({ title, text, onSignOut, link }) {
   return (
     <section className="emp-center att-scope">
       <div className="emp-denied">
-        <h1>{title}</h1>
+        <h1><Accent>{title}</Accent></h1>
         <p>{text}</p>
         <div>
           {link && <a className="att-btn att-btn--primary" href={link[0]}>{link[1]}</a>}

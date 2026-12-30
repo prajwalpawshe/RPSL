@@ -4,6 +4,7 @@ import { HR_ROLES } from '../lib/employeeAccess.js'
 import HRWorkspace, { HR_SECTIONS } from './hr/HRWorkspace.jsx'
 import { APPROVER_ROLES, approvalEnabled, vacancyState } from '../lib/vacancyApproval.js'
 import './AdminDashboard.css'
+import Accent from './Accent.jsx'
 
 const stages = ['New Application', 'Under Review', 'Documents Pending', 'Documents Verified', 'Shortlisted', 'Interview Scheduled', 'Selected', 'Rejected', 'On Hold']
 
@@ -539,7 +540,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
         <main className="rms-content">
           {authError && <div className="rms-alert" role="alert">{authError}<button type="button" onClick={onLogout}>Retry sign out</button></div>}
           <div className="rms-page-heading">
-            <div>{section === 'Dashboard' && <p>{greeting()}, {user?.user_metadata?.full_name?.split(' ')[0] || 'Admin'}</p>}<h1>{pageTitle}</h1>{(hrSection || section === 'Dashboard') && <span>{hrSection ? HR_SECTIONS.find(([key]) => key === hrSection)[2] : 'Here’s what’s happening with your recruitment today.'}</span>}</div>
+            <div>{section === 'Dashboard' && <p>{greeting()}, {user?.user_metadata?.full_name?.split(' ')[0] || 'Admin'}</p>}<h1><Accent>{pageTitle}</Accent></h1>{(hrSection || section === 'Dashboard') && <span>{hrSection ? HR_SECTIONS.find(([key]) => key === hrSection)[2] : 'Here’s what’s happening with your recruitment today.'}</span>}</div>
             <div className="rms-page-heading__actions">
               {previewMode && <span className="rms-preview-badge">Sample preview</span>}
               {hrSection && <a className="rms-button rms-button--secondary" href={hrSection === 'overview' ? '#/admin/hr' : `#/admin/${hrSection}`}>Open HR workspace ↗</a>}
