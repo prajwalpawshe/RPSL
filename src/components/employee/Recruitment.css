@@ -21,3 +21,6 @@ html .rec .att-card { margin: 0; }
 .rec-warning { padding: 9px 11px; border-radius: 9px; background: #fdeed3; color: #7a4a00; font-size: 13px; }
 .rec-message { padding: 10px 12px; border-radius: 10px; background: #dcf5e6; color: #12693a; font-size: 14px; }
 .rec-message.is-error { background: #fde2e1; color: #a1231d; }
+.rec-selfie { margin: 0; }
+.rec-selfie img { display: block; width: 100%; max-width: 260px; aspect-ratio: 1; object-fit: cover; border-radius: 14px; }
+.rec-selfie figcaption { margin-top: 6px; font-size: 12px; opacity: .7; }

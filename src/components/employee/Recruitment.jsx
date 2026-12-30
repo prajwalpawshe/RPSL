@@ -112,6 +112,25 @@ function ApplicationCard({ candidate, application, cv, busy, onSave, report }) {
   )
 }
 
+// The selfie is shown on the card, so it can be checked without opening it.
+function SelfiePreview({ record }) {
+  const [url, setUrl] = useState('')
+
+  useEffect(() => {
+    let active = true
+    supabase.storage.from('candidate-private').createSignedUrl(record.storage_path, 3600)
+      .then(({ data }) => { if (active) setUrl(data?.signedUrl || '') })
+    return () => { active = false }
+  }, [record.storage_path])
+
+  return (
+    <figure className="rec-selfie">
+      {url && <img src={url} alt={`Live selfie of ${record.candidate?.full_name || 'the candidate'}`} />}
+      <figcaption>Taken {new Date(record.uploaded_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</figcaption>
+    </figure>
+  )
+}
+
 function DocumentCard({ record, busy, onDecide, report }) {
   const [remarks, setRemarks] = useState(record.verification_remarks || '')
 
@@ -129,6 +148,7 @@ function DocumentCard({ record, busy, onDecide, report }) {
         <div><strong>{record.category}</strong><small>{record.candidate?.full_name} · {record.candidate?.candidate_code}</small></div>
         <Chip tone={record.verification_status === 'Verified' ? 'status-selected' : record.verification_status === 'Rejected' ? 'status-rejected' : 'status-documents-pending'}>{record.verification_status === 'Rejected' ? 'Needs correction' : record.verification_status}</Chip>
       </div>
+      {record.category === 'Live Selfie' && <SelfiePreview record={record} />}
       <button type="button" className="rec-link" onClick={() => openFile(record.storage_path, report)}>Open {record.file_name}</button>
       {record.expiry_date && <small>Expiry date {record.expiry_date.split('-').reverse().join('/')} {expiryState(record.expiry_date).label && <b>({expiryState(record.expiry_date).label})</b>}</small>}
       <div className="att-form">
