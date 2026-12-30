@@ -18,10 +18,17 @@ const navigation = [
 
 const titles = {
   'employee/dashboard': 'Dashboard',
-  'employee/attendance': 'Attendance & Leave Management',
-  'employee/leave': 'Attendance & Leave Management',
-  'employee/corrections': 'Attendance & Leave Management',
+  'employee/attendance': 'My Attendance',
+  'employee/leave': 'Leave',
+  'employee/corrections': 'Corrections',
   'employee/profile': 'My Profile',
+}
+
+const descriptions = {
+  'employee/attendance': 'Your calendar and punch history.',
+  'employee/leave': 'Apply for leave and follow your requests.',
+  'employee/corrections': 'Fix a missed or wrong punch.',
+  'employee/profile': 'Your employee details.',
 }
 
 export default function EmployeeWorkspace({ route, profile, employee, settings, onSignOut }) {
@@ -80,7 +87,7 @@ export default function EmployeeWorkspace({ route, profile, employee, settings, 
         <div className="emp-content">
           <header className="emp-heading">
             <h1>{titles[page]}</h1>
-            <p>{page === 'employee/dashboard' ? `Welcome back, ${name.split(' ')[0]}.` : page === 'employee/profile' ? 'Your employee details.' : 'Track your attendance and manage leave requests.'}</p>
+            <p>{descriptions[page] || `Welcome back, ${name.split(' ')[0]}.`}</p>
           </header>
           {page === 'employee/dashboard' && <EmployeeDashboard {...shared} />}
           {page === 'employee/attendance' && <MyAttendance {...shared} />}

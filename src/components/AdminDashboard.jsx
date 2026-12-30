@@ -93,6 +93,11 @@ function downloadCsv(rows, filename) {
   URL.revokeObjectURL(link.href)
 }
 
+function greeting() {
+  const hour = new Date().getHours()
+  return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+}
+
 export default function AdminDashboard({ user, role = null, previewMode = false, onLogout, authError = '' }) {
   const [section, setSection] = useState('Dashboard')
   const [candidates, setCandidates] = useState(previewMode ? demoCandidates.map(normalizeCandidate) : [])
@@ -467,7 +472,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
         <main className="rms-content">
           {authError && <div className="rms-alert" role="alert">{authError}<button type="button" onClick={onLogout}>Retry sign out</button></div>}
           <div className="rms-page-heading">
-            <div><p>Good morning, {user?.user_metadata?.full_name?.split(' ')[0] || 'Admin'}</p><h1>{pageTitle}</h1><span>{hrSection ? HR_SECTIONS.find(([key]) => key === hrSection)[2] : 'Here’s what’s happening with your recruitment today.'}</span></div>
+            <div>{section === 'Dashboard' && <p>{greeting()}, {user?.user_metadata?.full_name?.split(' ')[0] || 'Admin'}</p>}<h1>{pageTitle}</h1>{(hrSection || section === 'Dashboard') && <span>{hrSection ? HR_SECTIONS.find(([key]) => key === hrSection)[2] : 'Here’s what’s happening with your recruitment today.'}</span>}</div>
             <div className="rms-page-heading__actions">
               {previewMode && <span className="rms-preview-badge">Sample preview</span>}
               {hrSection && <a className="rms-button rms-button--secondary" href={hrSection === 'overview' ? '#/admin/hr' : `#/admin/${hrSection}`}>Open HR workspace ↗</a>}

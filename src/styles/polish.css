@@ -1,0 +1,85 @@
+/* Design pass over every screen, mostly for phones. Delete this file's import
+   in main.jsx (or revert its commit) to undo. The `html` prefix lets these
+   rules win over the component stylesheets, which load later. */
+
+/* Filters inside cards were pale text on a pale card. */
+html .att-card .att-tabs, html .att-scope .att-card .hr-tabs { background: #e3ebf7; }
+html .att-card .att-tabs a, html .att-card .att-tabs button { color: #3f5474; }
+html .att-card .att-tabs .is-active { background: #10243e; color: #fff; }
+
+/* Stronger status labels. */
+html .rms-status { font-weight: 700; }
+html .rms-status.status-new-application { background: #dde9ff; color: #1d4fb8; }
+html .rms-status.status-under-review, html .rms-status.status-documents-pending { background: #ffedd1; color: #8a5200; }
+html .rms-status.status-documents-verified, html .rms-status.status-selected { background: #d5f3e8; color: #0d6650; }
+html .rms-status.status-shortlisted, html .rms-status.status-interview-scheduled { background: #e8e1ff; color: #4f35a8; }
+html .rms-status.status-rejected { background: #ffe0de; color: #a5302b; }
+
+/* Small text on the public pages was too faint to read over the video. */
+html .hero__note, html .hero__metrics { color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+html .hero__note *, html .hero__metrics * { color: inherit; opacity: 1; }
+
+/* Press feedback on anything tappable. */
+html .cd-button, html .att-btn, html .rms-button, html button.cd-card { transition: transform .1s; touch-action: manipulation; }
+html .cd-button:active, html .att-btn:active, html .rms-button:active, html button.cd-card:active { transform: scale(.97); }
+
+/* The logo was white on the light vacancies page. */
+body:has(.vacancy-board) .nav:not([class*="scrolled"]):not([class*="open"]) .nav__brand { color: #0c2a33; }
+
+.demo-bar__toggle { display: none; }
+
+@media (max-width: 860px) {
+  /* A fixed layer scrolls more smoothly on phones than a fixed background. */
+  html .cd, html .emp-shell, html .rms-shell.auth.auth--dashboard { position: relative; isolation: isolate; background: #0a1c3a; }
+  html .cd::before, html .emp-shell::before, html .rms-shell.auth.auth--dashboard::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--glass-bg); }
+
+  /* One header: bell and avatar sit beside the brand. */
+  html .emp-shell .emp-topbar { position: absolute; top: 9px; right: 66px; z-index: 30; min-height: 0; gap: 10px; padding: 0; }
+  html .emp-topbar__user > div { display: none; }
+  html .emp-content { padding-top: 18px; }
+  html .emp-heading { margin-bottom: 14px; }
+
+  /* The bottom bar already switches between these pages. */
+  html .emp-shell nav.att-tabs[aria-label="Attendance sections"] { display: none; }
+
+  /* Record cards in two columns instead of one long list. */
+  html .att-table tbody tr, html .rms-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; padding: 6px 14px 12px; }
+  html .att-table td, html .rms-table td { min-width: 0; min-height: 0; padding: 8px 0 0; border: 0; }
+  html .att-table td::before, html .rms-table td::before { position: static; display: block; width: auto; margin-bottom: 2px; }
+  html .att-table td:first-child, html .rms-table td:first-child { grid-column: 1 / -1; padding-bottom: 8px; border-bottom: 1px solid #e3eaf4; }
+  html .att-table td:first-child::before, html .rms-table td:first-child::before { display: none; }
+  html .att-table td[data-label=""], html .rms-table td[data-label=""],
+  html .att-table td[data-label="Reason"], html .att-table td[data-label="Note"],
+  html .att-table td:has(input, textarea), html .att-table td[colspan] { grid-column: 1 / -1; }
+  html .att-table.hr-payroll tbody tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  /* Search across the full width, filters side by side. */
+  html .att-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  html .att-toolbar > * { width: 100%; max-width: none; min-width: 0; }
+  html .att-toolbar > div, html .att-toolbar > input:not([type="date"]):not([type="month"]) { grid-column: 1 / -1; }
+
+  /* The demo switcher folds into a small button above the tab bar. */
+  html .demo-bar__toggle { display: block; }
+  html .demo-bar:not(.is-open) > :not(.demo-bar__toggle) { display: none; }
+  body:has(.app-tabs, .rms-shell) .demo-bar:not(.is-open) { right: 12px; left: auto; transform: none; padding: 2px; }
+  html .demo-bar .demo-bar__toggle { color: #ffc48a; font-weight: 700; }
+}
+
+@media (max-width: 860px) {
+  body:has(.app-tabs):has(.demo-bar) { padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 600px) {
+  body:has(.rms-shell):has(.demo-bar) { padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
+
+  /* Recruitment: one header, no breadcrumb, no repeated action button. */
+  html .rms-shell.auth.auth--dashboard { align-content: start; }
+  html .rms-table-pagination { flex-wrap: wrap; justify-content: center; }
+  html .rms-shell .att-card ul { padding: 0; list-style: none; }
+  html .rms-shell .rms-topbar { position: absolute; top: 6px; right: 10px; z-index: 30; min-height: 0; padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html .rms-breadcrumb { display: none; }
+  html .rms-shell .rms-user-menu, html .rms-shell .rms-user-menu small { color: #e4edfb; opacity: 1; }
+  html .rms-content { padding-top: 18px; }
+  html .rms-page-heading__actions .rms-button--primary { display: none; }
+  html .rms-page-heading__actions:not(:has(a, span)) { display: none; }
+}
