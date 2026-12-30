@@ -172,7 +172,6 @@ export default function Hero({ page = 'home' }) {
             </div>
             <div className="route__meta">
               <span>{content.voyage}</span>
-              <strong>68% complete</strong>
             </div>
             {page === 'services' && (
               <div className="route__vacancies">

@@ -6,6 +6,10 @@ import PhoneVerify from './PhoneVerify.jsx'
 import { toE164, verifiedPhoneOf } from '../../lib/phone.js'
 import './CandidateDashboard.css'
 import Accent from '../Accent.jsx'
+import SeafarerForm from '../seafarer/SeafarerForm.jsx'
+import ProgressTracker from '../seafarer/ProgressTracker.jsx'
+import VacancyFilters from '../seafarer/VacancyFilters.jsx'
+import { SEAFARER_DOCUMENTS, expiryState, filterVacancies, seafarerEnabled, selectVacancies } from '../../lib/seafarer.js'
 
 const BUCKET = 'candidate-private'
 const PROFILE_COLUMNS = 'id,candidate_code,full_name,father_name,mother_name,date_of_birth,gender,mobile,alternate_mobile,email,address,city,state,pin_code,qualification,experience_months,skills,category'
@@ -30,6 +34,16 @@ const formatDate = (value) => (value ? new Date(value).toLocaleDateString('en-IN
 const toForm = (data) => ({ ...data, experience_months: data.experience_months ?? '', skills: (data.skills || []).join(', ') })
 const initials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('') || 'R'
 
+// Vacancies and applications are matched on role and location.
+const roleKey = (item) => `${item.job_title}|${item.location || ''}`
+
+// Amber while RPSL is working on it, green once approved, red if rejected.
+function statusTone(status) {
+  if (['Under Review', 'Documents Pending', 'Interview Scheduled', 'On Hold'].includes(status)) return 'is-pending'
+  if (['Documents Verified', 'Shortlisted', 'Selected'].includes(status)) return 'is-verified'
+  return status === 'Rejected' ? 'is-rejected' : ''
+}
+
 function Avatar({ url, name, className }) {
   return url
     ? <img className={`cd-avatar ${className}`} src={url} alt="" />
@@ -39,9 +53,12 @@ function Avatar({ url, name, className }) {
 function ApplicationList({ applications, empty }) {
   if (!applications.length) return <p className="cd-empty">{empty}</p>
   return applications.map((application) => (
-    <article className="cd-row" key={application.application_id}>
-      <div><strong>{application.job_title}</strong><small>{application.location || 'Location to be confirmed'} · Applied {formatDate(application.applied_at)}</small></div>
-      <b className="cd-pill">{application.status}</b>
+    <article className="cd-row sf-application" key={application.application_id}>
+      <div className="sf-application__head">
+        <div><strong>{application.job_title}</strong><small>{application.location || 'Location to be confirmed'} · Applied {formatDate(application.applied_at)}</small></div>
+        <b className={`cd-pill ${statusTone(application.status)}`}>{application.status}</b>
+      </div>
+      <ProgressTracker status={application.status} />
     </article>
   ))
 }
@@ -54,6 +71,8 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
   const [applications, setApplications] = useState([])
   const [alerts, setAlerts] = useState([])
   const [vacancies, setVacancies] = useState([])
+  const [filters, setFilters] = useState({})
+  const [seafarer, setSeafarer] = useState(false)
   const [files, setFiles] = useState({ documents: [], cv: null, photo: null })
   const [photoUrl, setPhotoUrl] = useState('')
   const [section, setSection] = useState('home')
@@ -71,7 +90,13 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
 
   const loadFiles = useCallback(async (candidateId) => {
     const [documents, cv, photo] = await Promise.all([
-      supabase.from('candidate_documents').select('id,category,file_name,storage_path,verification_status,verification_remarks,uploaded_at').eq('candidate_id', candidateId).order('uploaded_at', { ascending: false }),
+      // An older database has no expiry date yet.
+      (async () => {
+        const columns = 'id,category,file_name,storage_path,verification_status,verification_remarks,uploaded_at'
+        const read = (list) => supabase.from('candidate_documents').select(list).eq('candidate_id', candidateId).order('uploaded_at', { ascending: false })
+        const full = await read(`${columns},expiry_date`)
+        return full.error ? read(columns) : full
+      })(),
       supabase.from('candidate_cvs').select('id,file_name,storage_path,uploaded_at').eq('candidate_id', candidateId).maybeSingle(),
       supabase.from('candidate_photos').select('id,storage_path').eq('candidate_id', candidateId).maybeSingle(),
     ])
@@ -103,13 +128,15 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
       setForm(toForm(data))
 
       const [openVacancies] = await Promise.all([
-        supabase.from('vacancies').select('id,job_title,department,location,openings').eq('status', 'Open').order('created_at', { ascending: false }),
+        selectVacancies((columns) => supabase.from('vacancies').select(columns).eq('status', 'Open').order('created_at', { ascending: false }), 'id,job_title,department,location,openings'),
         loadApplications(),
         loadFiles(data.id),
         supabase.from('notifications').select('id,title,message,created_at').eq('profile_id', user.id).order('created_at', { ascending: false }).limit(5)
           .then(({ data: rows }) => { if (active) setAlerts(rows || []) }),
       ])
+      const enabled = await seafarerEnabled()
       if (!active) return
+      setSeafarer(enabled)
       if (openVacancies.error) setError(`Unable to load vacancies: ${openVacancies.error.message}`)
       else setVacancies(openVacancies.data || [])
       setLoading(false)
@@ -214,7 +241,7 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
     })
   }
 
-  function upload(kind, file, category) {
+  function upload(kind, file, category, expiry) {
     const rule = UPLOADS[kind]
     return run(kind, async () => {
       if (!rule.types.includes(file.type) || file.size > rule.maxMb * 1024 * 1024) {
@@ -226,6 +253,7 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
       if (uploadError) throw new Error(`Could not upload the file: ${uploadError.message}`)
       const record = { candidate_id: candidate.id, storage_path: storagePath, file_name: file.name, mime_type: file.type, file_size: file.size }
       if (category) record.category = category
+      if (expiry) record.expiry_date = expiry
       const { error: recordError } = await supabase.from(rule.table).insert(record)
       if (recordError) throw new Error(`Could not save the file details: ${recordError.message}`)
       await loadFiles(candidate.id)
@@ -250,7 +278,7 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
       setError('Choose a file to upload.')
       return
     }
-    upload('document', file, data.get('category')).then(() => element.reset())
+    upload('document', file, data.get('category'), data.get('expiry_date')).then(() => element.reset())
   }
 
   function viewFile(record) {
@@ -275,7 +303,10 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
   const completion = keyFields.length ? Math.round((keyFields.filter(Boolean).length / keyFields.length) * 100) : 0
   const verified = files.documents.filter((document) => document.verification_status === 'Verified').length
   const pending = files.documents.filter((document) => document.verification_status === 'Pending').length
-  const appliedTitles = new Set(applications.map((application) => application.job_title))
+  const appliedRoles = new Set(applications.map(roleKey))
+  const expiring = files.documents.map((document) => ({ ...document, expiry: expiryState(document.expiry_date) })).filter((document) => document.expiry?.label)
+  const shownVacancies = filterVacancies(vacancies, filters)
+  const categories = seafarer ? [DOCUMENT_CATEGORIES[0], ...SEAFARER_DOCUMENTS, ...DOCUMENT_CATEGORIES.slice(1)] : DOCUMENT_CATEGORIES
   const sectionLabel = SECTIONS.find(([key]) => key === section)[1]
 
   const cards = [
@@ -354,7 +385,7 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
               <div className="cd-hero__details">
                 <h2>{name}</h2>
                 <p>{candidate.category || 'Candidate'}{candidate.candidate_code ? ` · ${candidate.candidate_code}` : ''}</p>
-                <p>Status <b className="cd-status">{applications[0]?.status || 'Profile registered'}</b></p>
+                <p>Status <b className={`cd-status ${statusTone(applications[0]?.status)}`}>{applications[0]?.status || 'Profile registered'}</b></p>
               </div>
               <p className="cd-info">This is the information RPSL’s recruitment team reviews. Changes you make are visible to them straight away.</p>
             </section>
@@ -365,6 +396,15 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
               <div><b>{completion}%</b><span>Profile complete</span></div>
             </div>
 
+            {expiring.length > 0 && <section className="cd-panel" aria-label="Documents to renew">
+              <h2>Documents to renew</h2>
+              {expiring.map((document) => (
+                <article className="cd-row" key={document.id}>
+                  <div><strong>{document.category}</strong><small>Expiry date {formatDate(document.expiry_date)}</small></div>
+                  <b className={`cd-pill ${document.expiry.tone}`}>{document.expiry.label}</b>
+                </article>
+              ))}
+            </section>}
             {alerts.length > 0 && <section className="cd-panel" aria-label="Notifications">
               <h2>Notifications</h2>
               {alerts.map((alert) => (
@@ -411,13 +451,20 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
             </form>
           </section>}
 
+          {section === 'profile' && seafarer && <SeafarerForm candidateId={candidate.id} />}
+
           {section === 'vacancies' && <section className="cd-panel">
             <h1><Accent>Open vacancies</Accent></h1>
-            {vacancies.length ? vacancies.map((vacancy) => (
+            {vacancies.length > 0 && <VacancyFilters vacancies={vacancies} value={filters} onChange={setFilters} />}
+            {vacancies.length > 0 && !shownVacancies.length && <p className="cd-empty">No vacancies match your search.</p>}
+            {vacancies.length ? shownVacancies.map((vacancy) => (
               <article className="cd-row" key={vacancy.id}>
-                <div><strong>{vacancy.job_title}</strong><small>{vacancy.department} · {vacancy.location || 'Location to be confirmed'} · {vacancy.openings} opening(s)</small></div>
-                {appliedTitles.has(vacancy.job_title) && <b className="cd-pill">Applied for this role</b>}
-                <button type="button" className="cd-button" onClick={() => apply(vacancy)} disabled={Boolean(busy)}>{busy === vacancy.id ? 'Applying…' : 'Apply'}</button>
+                <div><strong>{vacancy.job_title}</strong><small>{vacancy.department} · {vacancy.location || 'Location to be confirmed'} · {vacancy.openings} opening(s)</small>
+                  {(vacancy.rank || vacancy.vessel_type || vacancy.joining_date) && <small>{[vacancy.rank, vacancy.vessel_type, vacancy.joining_date && `Joining ${formatDate(vacancy.joining_date)}`].filter(Boolean).join(' · ')}</small>}
+                </div>
+                {appliedRoles.has(roleKey(vacancy))
+                  ? <b className="cd-pill is-verified">✓ Applied</b>
+                  : <button type="button" className="cd-button" onClick={() => apply(vacancy)} disabled={Boolean(busy)}>{busy === vacancy.id ? 'Applying…' : 'Apply'}</button>}
               </article>
             )) : <p className="cd-empty">There are no open vacancies right now.</p>}
           </section>}
@@ -444,7 +491,8 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
             <section className="cd-panel">
               <h2>My documents</h2>
               <form className="cd-add" onSubmit={addDocument}>
-                <label>Document type<select name="category">{DOCUMENT_CATEGORIES.map((category) => <option key={category}>{category}</option>)}</select></label>
+                <label>Document type<select name="category">{categories.map((category) => <option key={category}>{category}</option>)}</select></label>
+                {seafarer && <label>Expiry date (if any)<input name="expiry_date" type="date" /></label>}
                 <label>File (PDF or image, up to 20 MB)<input name="file" type="file" accept=".pdf,image/jpeg,image/png,image/webp" /></label>
                 <button type="submit" className="cd-button" disabled={Boolean(busy)}>{busy === 'document' ? 'Uploading…' : 'Upload'}</button>
               </form>
@@ -452,7 +500,7 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
                 <article className="cd-row" key={document.id}>
                   <div>
                     <strong>{document.category}</strong>
-                    <small>{document.file_name} · {formatDate(document.uploaded_at)}{document.verification_remarks ? ` · ${document.verification_remarks}` : ''}</small>
+                    <small>{document.file_name} · {formatDate(document.uploaded_at)}{document.expiry_date ? ` · Expires ${formatDate(document.expiry_date)}` : ''}{document.verification_remarks ? ` · ${document.verification_remarks}` : ''}</small>
                   </div>
                   <b className={`cd-pill is-${document.verification_status.toLowerCase()}`}>{document.verification_status}</b>
                   <button type="button" className="cd-button is-plain" onClick={() => viewFile(document)}>View</button>

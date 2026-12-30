@@ -13,6 +13,7 @@ import MyCorrections from './MyCorrections.jsx'
 import NotificationBell from '../attendance/NotificationBell.jsx'
 import BottomTabs from '../BottomTabs.jsx'
 import Accent from '../Accent.jsx'
+import { Logo } from '../icons.jsx'
 
 const navigation = [
   { group: 'Overview', items: [['employee/dashboard', 'Dashboard', '▦']] },
@@ -68,7 +69,7 @@ export default function EmployeeWorkspace({ route, profile, employee, settings, 
     <div className="emp-shell att-scope">
       <aside className={`emp-sidebar${menuOpen ? ' is-open' : ''}`}>
         <div className="emp-sidebar__top">
-          <a className="emp-brand" href="#/employee/dashboard"><span>R</span><strong>RPSL <small>Employee</small></strong></a>
+          <a className="emp-brand" href="#/employee/dashboard"><span><Logo /></span><strong>RPSL <small>Employee</small></strong></a>
           <button type="button" className="emp-sidebar__toggle" aria-expanded={menuOpen} aria-label="Toggle menu" onClick={() => setMenuOpen((open) => !open)}>☰</button>
         </div>
         <nav aria-label="Employee sections" onClick={() => setMenuOpen(false)}>

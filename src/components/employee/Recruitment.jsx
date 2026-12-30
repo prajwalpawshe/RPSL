@@ -2,11 +2,13 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase.js'
 import { APPROVAL_LABELS, vacancyState } from '../../lib/vacancyApproval.js'
 import './Recruitment.css'
+import SeafarerInfo from '../seafarer/SeafarerInfo.jsx'
+import { RANKS, VESSEL_TYPES, expiryState, seafarerEnabled } from '../../lib/seafarer.js'
 
 // "Selected" is left out: only Main Admin can select a candidate.
 const STAGES = ['New Application', 'Under Review', 'Documents Pending', 'Documents Verified', 'Shortlisted', 'Interview Scheduled', 'Rejected', 'On Hold']
 
-const emptyVacancy = { job_title: '', department: 'Deck', location: '', openings: 1, qualification: '', salary_min: '', salary_max: '', application_deadline: '', required_documents: '', description: '' }
+const emptyVacancy = { job_title: '', department: 'Deck', location: '', openings: 1, qualification: '', salary_min: '', salary_max: '', application_deadline: '', required_documents: '', description: '', rank: '', vessel_type: '', joining_date: '' }
 
 const toForm = (vacancy) => Object.fromEntries(Object.keys(emptyVacancy).map((key) => [key, key === 'required_documents' ? (vacancy[key] || []).join(', ') : vacancy[key] ?? '']))
 
@@ -25,7 +27,7 @@ function Chip({ tone, children }) {
   return <span className={`rec-chip ${tone}`}>{children}</span>
 }
 
-function VacancyForm({ vacancy, busy, onSave, onCancel }) {
+function VacancyForm({ vacancy, seafarer, busy, onSave, onCancel }) {
   const [form, setForm] = useState(vacancy.id ? toForm(vacancy) : emptyVacancy)
   const field = (name) => ({ name, value: form[name], onChange: (event) => setForm((current) => ({ ...current, [name]: event.target.value })) })
 
@@ -44,6 +46,7 @@ function VacancyForm({ vacancy, busy, onSave, onCancel }) {
       application_deadline: form.application_deadline || null,
       required_documents: form.required_documents.split(',').map((item) => item.trim()).filter(Boolean),
       description: form.description.trim() || null,
+      ...(seafarer && { rank: form.rank || null, vessel_type: form.vessel_type || null, joining_date: form.joining_date || null }),
       status: 'Draft',
       approval_status: approval,
     })
@@ -62,6 +65,11 @@ function VacancyForm({ vacancy, busy, onSave, onCancel }) {
         <label>Salary from<input className="att-input" type="number" min="0" {...field('salary_min')} /></label>
         <label>Salary to<input className="att-input" type="number" min="0" {...field('salary_max')} /></label>
       </div>
+      {seafarer && <div className="rec-form__row">
+        <label>Rank<select className="att-input" {...field('rank')}><option value="">Select</option>{RANKS.map((rank) => <option key={rank}>{rank}</option>)}</select></label>
+        <label>Vessel type<select className="att-input" {...field('vessel_type')}><option value="">Select</option>{VESSEL_TYPES.map((type) => <option key={type}>{type}</option>)}</select></label>
+        <label>Joining date<input className="att-input" type="date" {...field('joining_date')} /></label>
+      </div>}
       <label>Eligibility<input className="att-input" {...field('qualification')} /></label>
       <label>Required documents <small>Separate with commas</small><input className="att-input" {...field('required_documents')} /></label>
       <label>Description<textarea className="att-input" {...field('description')} /></label>
@@ -87,6 +95,7 @@ function ApplicationCard({ candidate, application, cv, busy, onSave, report }) {
         <Chip tone={`status-${application.status.toLowerCase().replaceAll(' ', '-')}`}>{application.status}</Chip>
       </div>
       {cv && <button type="button" className="rec-link" onClick={() => openFile(cv.storage_path, report)}>Open CV: {cv.file_name}</button>}
+      <SeafarerInfo candidateId={candidate.id} />
       <details>
         <summary>Update progress</summary>
         <div className="att-form">
@@ -121,6 +130,7 @@ function DocumentCard({ record, busy, onDecide, report }) {
         <Chip tone={record.verification_status === 'Verified' ? 'status-selected' : record.verification_status === 'Rejected' ? 'status-rejected' : 'status-documents-pending'}>{record.verification_status === 'Rejected' ? 'Needs correction' : record.verification_status}</Chip>
       </div>
       <button type="button" className="rec-link" onClick={() => openFile(record.storage_path, report)}>Open {record.file_name}</button>
+      {record.expiry_date && <small>Expiry date {record.expiry_date.split('-').reverse().join('/')} {expiryState(record.expiry_date).label && <b>({expiryState(record.expiry_date).label})</b>}</small>}
       <div className="att-form">
         <label>Remark <small>The candidate sees this</small><input className="att-input" value={remarks} onChange={(event) => setRemarks(event.target.value)} /></label>
         <div className="rec-actions">
@@ -140,6 +150,11 @@ export default function Recruitment({ profile, access }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const [seafarer, setSeafarer] = useState(false)
+
+  useEffect(() => {
+    seafarerEnabled().then(setSeafarer)
+  }, [])
 
   const load = useCallback(async () => {
     const none = Promise.resolve({ data: [] })
@@ -196,7 +211,7 @@ export default function Recruitment({ profile, access }) {
       {notice && <p className="rec-message" role="status">{notice}</p>}
 
       {tab === 'vacancies' && (editing
-        ? <VacancyForm vacancy={editing} busy={busy} onSave={saveVacancy} onCancel={() => setEditing(null)} />
+        ? <VacancyForm vacancy={editing} seafarer={seafarer} busy={busy} onSave={saveVacancy} onCancel={() => setEditing(null)} />
         : <>
           <div className="rec-toolbar">
             <span><strong>{waiting}</strong> awaiting approval · <strong>{returned}</strong> returned to you</span>
@@ -208,7 +223,7 @@ export default function Recruitment({ profile, access }) {
               return (
                 <article className="att-card rec-card" key={vacancy.id}>
                   <div className="rec-card__head">
-                    <div><strong>{vacancy.job_title}</strong><small>{vacancy.department} · {vacancy.openings} openings{vacancy.location ? ` · ${vacancy.location}` : ''}</small></div>
+                    <div><strong>{vacancy.job_title}</strong><small>{vacancy.department} · {vacancy.openings} openings{vacancy.location ? ` · ${vacancy.location}` : ''}{vacancy.rank ? ` · ${vacancy.rank}` : ''}{vacancy.vessel_type ? ` · ${vacancy.vessel_type}` : ''}</small></div>
                     <Chip tone={state.tone}>{state.label}</Chip>
                   </div>
                   {vacancy.admin_remarks && vacancy.approval_status !== 'approved' && <p className="rec-warning">Main Admin: {vacancy.admin_remarks}</p>}

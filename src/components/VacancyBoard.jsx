@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import './VacancyBoard.css'
+import VacancyFilters from './seafarer/VacancyFilters.jsx'
+import { filterVacancies, selectVacancies } from '../lib/seafarer.js'
 
 function formatDate(value) {
   if (!value) return ''
@@ -11,6 +13,8 @@ export default function VacancyBoard({ limit }) {
   const [vacancies, setVacancies] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [filters, setFilters] = useState({})
+  const shown = filterVacancies(vacancies, filters)
 
   useEffect(() => {
     let active = true
@@ -23,14 +27,10 @@ export default function VacancyBoard({ limit }) {
       }
 
       try {
-        let query = supabase
-          .from('vacancies')
-          .select('id,vacancy_code,job_title,department,location,openings,qualification,required_experience_months,description,created_at')
-          .eq('status', 'Open')
-          .order('created_at', { ascending: false })
-        if (limit) query = query.limit(limit)
-
-        const { data, error: queryError } = await query
+        const { data, error: queryError } = await selectVacancies((columns) => {
+          const query = supabase.from('vacancies').select(columns).eq('status', 'Open').order('created_at', { ascending: false })
+          return limit ? query.limit(limit) : query
+        }, 'id,vacancy_code,job_title,department,location,openings,qualification,required_experience_months,description,created_at')
         if (!active) return
         if (queryError) {
           setError(`Unable to load vacancies: ${queryError.message}`)
@@ -68,9 +68,12 @@ export default function VacancyBoard({ limit }) {
           <p className="vacancy-board__message">There are no open vacancies right now. Please check back soon.</p>
         )}
 
+        {!limit && !loading && !error && vacancies.length > 0 && <VacancyFilters vacancies={vacancies} value={filters} onChange={setFilters} />}
+        {!loading && !error && vacancies.length > 0 && !shown.length && <p className="vacancy-board__message">No vacancies match your search.</p>}
+
         {!loading && !error && vacancies.length > 0 && (
           <div className="vacancy-board__list">
-            {vacancies.map((vacancy) => (
+            {shown.map((vacancy) => (
               <article className="vacancy-card" key={vacancy.id}>
                 <div className="vacancy-card__topline">
                   <span>{vacancy.vacancy_code || 'RPSL VACANCY'}</span>
@@ -81,6 +84,9 @@ export default function VacancyBoard({ limit }) {
                 {vacancy.description && <p className="vacancy-card__description">{vacancy.description}</p>}
                 <dl>
                   <div><dt>Openings</dt><dd>{vacancy.openings}</dd></div>
+                  {vacancy.rank && <div><dt>Rank</dt><dd>{vacancy.rank}</dd></div>}
+                  {vacancy.vessel_type && <div><dt>Vessel</dt><dd>{vacancy.vessel_type}</dd></div>}
+                  {vacancy.joining_date && <div><dt>Joining</dt><dd>{formatDate(vacancy.joining_date)}</dd></div>}
                   {vacancy.qualification && <div><dt>Qualification</dt><dd>{vacancy.qualification}</dd></div>}
                   {vacancy.required_experience_months != null && <div><dt>Experience</dt><dd>{vacancy.required_experience_months} months</dd></div>}
                 </dl>

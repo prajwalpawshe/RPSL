@@ -1,0 +1,32 @@
+.sf-filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; }
+.sf-filters input, .sf-filters select { flex: 1 1 180px; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #c9d4e4; border-radius: 10px; background: #fff; color: #14233b; font: inherit; font-size: 14px; }
+.sf-progress { display: flex; margin: 10px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.sf-progress li { position: relative; flex: 1; min-width: 0; padding-top: 30px; text-align: center; font-size: 11px; line-height: 1.3; color: #7a889c; counter-increment: step; }
+.sf-progress li::before { content: counter(step); position: absolute; top: 0; left: calc(50% - 11px); z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #d5dde8; color: #52617a; font-size: 11px; font-weight: 700; }
+.sf-progress li + li::after { content: ''; position: absolute; top: 10px; right: 50%; width: 100%; height: 2px; background: #d5dde8; }
+.sf-progress li.is-done::before { content: '✓'; background: #1f9d63; color: #fff; }
+.sf-progress li.is-done::after, .sf-progress li.is-current::after { background: #1f9d63; }
+.sf-progress li.is-current { color: #14233b; font-weight: 700; }
+.sf-progress li.is-current::before { background: #2f74d0; color: #fff; }
+.cd .cd-row.sf-application { display: block; }
+.sf-application__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sf-application__head small { display: block; }
+.sf-subhead { margin: 18px 0 10px; font-size: 15px; }
+.sf-info { margin-top: 10px; font-size: 13px; }
+.sf-info summary { cursor: pointer; font-weight: 600; }
+.sf-info dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 10px 0 0; }
+.sf-info dt { font-size: 11px; opacity: .65; }
+.sf-info dd { margin: 0; overflow-wrap: anywhere; }
+.sf-info ul { margin: 10px 0 0; padding-left: 18px; }
+/* Six labels do not fit across a phone, so the steps run downwards. */
+@media (max-width: 600px) {
+  .sf-progress { flex-direction: column; margin-top: 12px; }
+  .sf-progress li { flex: none; min-height: 30px; padding: 3px 0 0 34px; text-align: left; font-size: 12px; }
+  .sf-progress li::before { left: 0; }
+  .sf-progress li + li::after { top: -8px; right: auto; left: 10px; width: 2px; height: 8px; }
+  .sf-progress li:last-child { min-height: 22px; }
+}
+/* The candidate drawer styles its own lists as rows; keep these stacked. */
+.rms-drawer .sf-info dl { display: grid; }
+.rms-drawer .sf-info dl > div { display: block; padding: 0; border: 0; }
+.rms-drawer .sf-info dd { text-align: left; }

@@ -129,3 +129,9 @@
 .cd-verify__links button, .cd-verify__cancel { border: 0; padding: 10px 4px; background: none; color: #1f6fd1; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .cd-verify__links button:disabled { color: #7a889c; cursor: default; }
 .cd-verify__cancel { align-self: center; color: #5b6a81; }
+
+/* Application status colours */
+.cd .cd-status { background: #e9f1fd; color: #2a66b8; font-weight: 700; }
+.cd .cd-status.is-pending { background: #fdeed3; color: #8a5300; }
+.cd .cd-status.is-verified { background: #dcf5e6; color: #12693a; }
+.cd .cd-status.is-rejected { background: #fde2e1; color: #a1231d; }

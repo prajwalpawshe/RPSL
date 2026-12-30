@@ -7,3 +7,5 @@ html h1 em, html h2 em { color: #ff9a4a; }
 html .accent { padding-right: .06em; font-size: 1.18em; color: #ff9a4a; }
 /* Darker orange where the heading sits on a light card. */
 html .cd-panel .accent { color: #e35a12; }
+/* 5. Dashboard titles stay plain; the script face is for the public website. */
+html .cd .accent, html .emp-shell .accent, html .rms-shell .accent { padding: 0; font: inherit; color: inherit; }

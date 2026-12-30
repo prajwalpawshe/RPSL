@@ -8,6 +8,7 @@ import NotificationBell from './attendance/NotificationBell.jsx'
 import BottomTabs from './BottomTabs.jsx'
 import './EmployeePortal.css'
 import Accent from './Accent.jsx'
+import { Logo } from './icons.jsx'
 
 const icons = { overview: '▦', employees: '◉', attendance: '◷', leaves: '✈', corrections: '✎', announcements: '✉', payroll: '₹', holidays: '☀', settings: '⚙' }
 
@@ -105,7 +106,7 @@ export default function EmployeeAdminPortal({ route }) {
     <div className="emp-shell hr-portal att-scope">
       <aside className={`emp-sidebar${menuOpen ? ' is-open' : ''}`}>
         <div className="emp-sidebar__top">
-          <a className="emp-brand" href="#/admin/hr"><span>R</span><strong>RPSL <small>HR workspace</small></strong></a>
+          <a className="emp-brand" href="#/admin/hr"><span><Logo /></span><strong>RPSL <small>HR workspace</small></strong></a>
           <button type="button" className="emp-sidebar__toggle" aria-expanded={menuOpen} aria-label="Toggle menu" onClick={() => setMenuOpen((open) => !open)}>☰</button>
         </div>
         <nav aria-label="HR sections" onClick={() => setMenuOpen(false)}>

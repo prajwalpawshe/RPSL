@@ -3,8 +3,11 @@ import { supabase } from '../lib/supabase.js'
 import { HR_ROLES } from '../lib/employeeAccess.js'
 import HRWorkspace, { HR_SECTIONS } from './hr/HRWorkspace.jsx'
 import { APPROVER_ROLES, approvalEnabled, vacancyState } from '../lib/vacancyApproval.js'
+import SeafarerInfo from './seafarer/SeafarerInfo.jsx'
+import { RANKS, SEAFARER_DOCUMENTS, VESSEL_TYPES, seafarerEnabled } from '../lib/seafarer.js'
 import './AdminDashboard.css'
 import Accent from './Accent.jsx'
+import { Logo } from './icons.jsx'
 
 const stages = ['New Application', 'Under Review', 'Documents Pending', 'Documents Verified', 'Shortlisted', 'Interview Scheduled', 'Selected', 'Rejected', 'On Hold']
 
@@ -111,6 +114,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
   const [error, setError] = useState('')
   const [toast, setToast] = useState('')
   const [showVacancyForm, setShowVacancyForm] = useState(false)
+  const [seafarerOn, setSeafarerOn] = useState(false)
   const [showUploadForm, setShowUploadForm] = useState(false)
   const [moduleRecords, setModuleRecords] = useState({})
   const [moduleErrors, setModuleErrors] = useState({})
@@ -143,6 +147,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
       setCandidates(candidateResult.data.map(normalizeCandidate))
       setVacancies(vacancyResult.data)
       setApprovalOn(await approvalEnabled())
+      setSeafarerOn(await seafarerEnabled())
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : 'Unable to load recruitment data.')
     } finally {
@@ -326,6 +331,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
       created_by: user?.id,
     }
     if (approvalOn && !approver) Object.assign(vacancy, { status: 'Draft', approval_status: 'pending_approval' })
+    if (seafarerOn) Object.assign(vacancy, { rank: form.get('rank') || null, vessel_type: form.get('vessel_type') || null, joining_date: form.get('joining_date') || null })
     if (previewMode || !supabase) {
       setVacancies((current) => [{ ...vacancy, id: `preview-${Date.now()}`, vacancy_code: 'PREVIEW', applications: [{ count: 0 }] }, ...current])
       setToast('Preview only — vacancy was not saved.')
@@ -504,7 +510,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
     <section className="auth auth--dashboard rms-shell">
       <aside className="rms-sidebar">
         <a className="rms-brand" href="#/home">
-          <span className="rms-brand__mark">R</span>
+          <span className="rms-brand__mark"><Logo /></span>
           <span><strong>RPSL COMPANY</strong><small>Recruitment Management</small></span>
         </a>
         <div className="rms-sidebar__search"><Icon name="grid" /><input value={search} onChange={(event) => { setSearch(event.target.value); setSection('Candidate Management') }} placeholder="Search candidates" aria-label="Search candidates" /></div>
@@ -602,7 +608,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
               <div className="rms-vacancy-list">
                 {vacancies.map((vacancy) => <article className="rms-vacancy-row" key={vacancy.id}>
                   <span className="rms-vacancy-icon"><Icon name="briefcase" /></span>
-                  <div className="rms-vacancy-title"><small>{vacancy.vacancy_code || 'RPSL ROLE'} · {vacancy.department}</small><strong>{vacancy.job_title}</strong><span>{vacancy.location || 'Location to be confirmed'}</span></div>
+                  <div className="rms-vacancy-title"><small>{vacancy.vacancy_code || 'RPSL ROLE'} · {vacancy.department}</small><strong>{vacancy.job_title}</strong><span>{[vacancy.location || 'Location to be confirmed', vacancy.rank, vacancy.vessel_type, vacancy.joining_date && `Joining ${formatDate(vacancy.joining_date)}`].filter(Boolean).join(' · ')}</span></div>
                   <div><small>Open positions</small><strong>{vacancy.openings}</strong></div>
                   <div><small>Applications</small><strong>{vacancy.applications?.[0]?.count ?? 0}</strong></div>
                   <span className={`rms-status ${vacancyState(vacancy).tone}`}>{vacancyState(vacancy).label}</span>
@@ -632,8 +638,8 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
       </div>
 
       {selected && <CandidateDrawer candidate={selected} onClose={() => setSelected(null)} onStageChange={changeStage} onSaveRemarks={saveRemarks} />}
-      {showVacancyForm && <VacancyModal needsApproval={approvalOn && !approver} onClose={() => setShowVacancyForm(false)} onSubmit={addVacancy} />}
-      {showUploadForm && <FileUploadModal candidates={candidates} section={section} onClose={() => setShowUploadForm(false)} onSubmit={uploadCandidateFile} />}
+      {showVacancyForm && <VacancyModal seafarer={seafarerOn} needsApproval={approvalOn && !approver} onClose={() => setShowVacancyForm(false)} onSubmit={addVacancy} />}
+      {showUploadForm && <FileUploadModal seafarer={seafarerOn} candidates={candidates} section={section} onClose={() => setShowUploadForm(false)} onSubmit={uploadCandidateFile} />}
       {toast && <div className="rms-toast" role="status">{toast}</div>}
     </section>
   )
@@ -714,6 +720,7 @@ function CandidateDrawer({ candidate, onClose, onStageChange, onSaveRemarks }) {
       <header><div><small>Candidate profile</small><h2>{candidate.full_name}</h2><span>{candidate.candidate_code}</span></div><button type="button" onClick={onClose} aria-label="Close">×</button></header>
       <div className="rms-drawer__identity"><span>{candidate.full_name.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase()}</span><div><strong>{candidate.role}</strong><small>{candidate.category} · {candidate.city || 'Location not provided'}</small></div></div>
       <section><h3>Contact information</h3><dl><div><dt>Email</dt><dd>{candidate.email || 'Not provided'}</dd></div><div><dt>Mobile</dt><dd>{candidate.mobile || 'Not provided'}</dd></div><div><dt>Qualification</dt><dd>{candidate.qualification || 'Not provided'}</dd></div><div><dt>Experience</dt><dd>{candidate.experience_months ? `${candidate.experience_months} months` : 'Not specified'}</dd></div><div><dt>Registered</dt><dd>{formatDate(candidate.created_at)}</dd></div></dl></section>
+      <section><SeafarerInfo key={candidate.id} candidateId={candidate.id} /></section>
       <label className="rms-drawer__stage">Application stage<select value={candidate.stage} disabled={!candidate.applicationId} onChange={(event) => onStageChange(candidate, event.target.value)}>{[...(candidate.stage === 'Registered' ? ['Registered'] : []), ...stages].map((stage) => <option key={stage}>{stage}</option>)}</select></label>
       <label className="rms-drawer__remarks">Internal remarks<textarea value={remarks} onChange={(event) => setRemarks(event.target.value)} placeholder="Add notes for the recruitment team" /></label>
       <button className="rms-button rms-button--primary rms-drawer__save" type="button" disabled={!candidate.applicationId} onClick={() => onSaveRemarks(candidate, remarks)}>Save remarks</button>
@@ -736,7 +743,7 @@ function ApprovalBox({ vacancy, onDecide }) {
   </div>
 }
 
-function VacancyModal({ needsApproval, onClose, onSubmit }) {
+function VacancyModal({ seafarer, needsApproval, onClose, onSubmit }) {
   return <div className="rms-modal-layer" role="dialog" aria-modal="true" aria-label="Create vacancy">
     <button className="rms-drawer-backdrop" type="button" onClick={onClose} aria-label="Close vacancy form" />
     <form className="rms-modal" onSubmit={onSubmit}>
@@ -744,12 +751,16 @@ function VacancyModal({ needsApproval, onClose, onSubmit }) {
       <label>Job title<input required name="job_title" placeholder="e.g. GP Rating Trainee" /></label>
       <div className="rms-modal__row"><label>Department<select name="department"><option>Deck</option><option>Engine</option><option>Offshore</option><option>Support</option></select></label><label>Openings<input required min="1" type="number" name="openings" defaultValue="1" /></label></div>
       <label>Location<input name="location" placeholder="Vessel or port location" /></label>
+      {seafarer && <>
+        <div className="rms-modal__row"><label>Rank<select name="rank"><option value="">Select</option>{RANKS.map((rank) => <option key={rank}>{rank}</option>)}</select></label><label>Vessel type<select name="vessel_type"><option value="">Select</option>{VESSEL_TYPES.map((type) => <option key={type}>{type}</option>)}</select></label></div>
+        <label>Joining date<input type="date" name="joining_date" /></label>
+      </>}
       <footer><button className="rms-button rms-button--secondary" type="button" onClick={onClose}>Cancel</button><button className="rms-button rms-button--primary" type="submit">{needsApproval ? 'Send for approval' : 'Publish vacancy'}</button></footer>
     </form>
   </div>
 }
 
-function FileUploadModal({ candidates, section, onClose, onSubmit }) {
+function FileUploadModal({ seafarer, candidates, section, onClose, onSubmit }) {
   const kind = section === 'CV Management' ? 'cv' : section === 'Selfie / Photo Gallery' ? 'photo' : 'document'
   const accept = kind === 'cv' ? '.pdf,.doc,.docx' : kind === 'photo' ? '.jpg,.jpeg,.png,.webp' : '.pdf,.jpg,.jpeg,.png,.webp'
   return <div className="rms-modal-layer" role="dialog" aria-modal="true" aria-label="Upload private candidate file">
@@ -758,7 +769,7 @@ function FileUploadModal({ candidates, section, onClose, onSubmit }) {
       <header><div><small>Private candidate storage</small><h2>Upload {kind === 'cv' ? 'CV' : kind === 'photo' ? 'photo' : 'document'}</h2></div><button type="button" onClick={onClose} aria-label="Close">×</button></header>
       <input type="hidden" name="kind" value={kind} />
       <label>Candidate<select name="candidate_id" required defaultValue=""><option value="" disabled>Select a candidate</option>{candidates.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.full_name} · {candidate.candidate_code}</option>)}</select></label>
-      {kind === 'document' && <label>Document category<select name="category" required defaultValue="Aadhaar Card">{['Aadhaar Card', 'PAN Card', 'Passport', 'Voter ID', 'Educational Certificate', 'Experience Certificate', 'Address Proof', 'Other'].map((category) => <option key={category}>{category}</option>)}</select></label>}
+      {kind === 'document' && <label>Document category<select name="category" required defaultValue="Aadhaar Card">{['Aadhaar Card', 'PAN Card', 'Passport', 'Voter ID', 'Educational Certificate', 'Experience Certificate', 'Address Proof', 'Other', ...(seafarer ? SEAFARER_DOCUMENTS : [])].map((category) => <option key={category}>{category}</option>)}</select></label>}
       <label>Choose file<input name="file" type="file" accept={accept} required /></label>
       <p className="rms-upload-hint">{kind === 'photo' ? 'JPG, PNG or WebP · maximum 10 MB' : kind === 'cv' ? 'PDF or Word document · maximum 20 MB' : 'PDF, JPG, PNG or WebP · maximum 20 MB'} Files are private and access-controlled.</p>
       {!candidates.length && <p className="rms-upload-hint">Add a candidate profile before uploading files.</p>}

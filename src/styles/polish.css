@@ -100,3 +100,7 @@ body:has(.vacancy-board) .nav:not([class*="scrolled"]):not([class*="open"]) .nav
 
 /* No empty strip between the Recruitment menu and the page. */
 html .rms-shell.auth.auth--dashboard { gap: 0; }
+
+/* The company logo on a white tile in each dashboard. */
+html .emp-brand > span, html .rms-brand__mark { background: #fff; }
+html .emp-brand > span svg, html .rms-brand__mark svg { width: 26px; height: 26px; }
