@@ -92,7 +92,7 @@ export default function EmployeeWorkspace({ route, profile, employee, settings, 
 
       <BottomTabs
         label="Employee tabs"
-        tabs={[['employee/dashboard', 'Home', '⌂'], ['employee/attendance', 'Attendance', '◷'], ['employee/leave', 'Leave', '✈'], ['employee/corrections', 'Fix', '✎'], ['employee/profile', 'Profile', '◉']]
+        tabs={[['employee/dashboard', 'Home', 'home'], ['employee/attendance', 'Attendance', 'attendance'], ['employee/leave', 'Leave', 'leave'], ['employee/corrections', 'Fix', 'fix'], ['employee/profile', 'Profile', 'profile']]
           .map(([path, label, icon]) => ({ label, icon, active: page === path, onSelect: () => { setMenuOpen(false); window.location.hash = `#/${path}` } }))}
       />
     </div>

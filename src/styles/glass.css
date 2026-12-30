@@ -75,19 +75,36 @@ html .att-tabs .is-active { background: #fff; color: #10243e; }
   html .emp-topbar { background: transparent; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (max-width: 860px) {
-  .app-tabs {
-    position: fixed; right: 0; bottom: 0; left: 0; z-index: 25; display: flex;
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-    border-top: 1px solid rgba(255,255,255,.2); background: rgba(8,23,48,.86);
-    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  .app-tabs, html .rms-shell .rms-navigation {
+    --pill: rgba(18,40,82,.62);
   }
-  .app-tabs button { display: grid; flex: 1; min-width: 0; min-height: 52px; justify-items: center; align-content: center; gap: 2px; border-radius: 14px; color: #a9bfe2; font-size: 11px; }
-  .app-tabs button span { font-size: 19px; line-height: 1.1; }
-  .app-tabs button.is-active { background: rgba(255,255,255,.14); color: #fff; font-weight: 650; }
-  body:has(.app-tabs) { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
-  body:has(.app-tabs) .demo-bar { bottom: calc(72px + env(safe-area-inset-bottom)); }
-  body:has(.app-tabs):has(.demo-bar) { padding-bottom: calc(122px + env(safe-area-inset-bottom)); }
+  .app-tabs {
+    position: fixed; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); left: 12px; z-index: 25; display: flex;
+    max-width: 520px; margin: 0 auto; padding: 6px;
+    border: 1px solid rgba(255,255,255,.24); border-radius: 999px; background: var(--pill);
+    box-shadow: 0 18px 40px rgba(2,10,28,.45), inset 0 1px 0 rgba(255,255,255,.22);
+    -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+    animation: app-tabs-rise .45s cubic-bezier(.2,.9,.3,1.2) backwards;
+  }
+  .app-tabs__highlight {
+    position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / var(--count)); border-radius: 999px;
+    background: linear-gradient(135deg, #2f74d0, #1f9ab8); box-shadow: 0 6px 18px rgba(47,116,208,.55), inset 0 1px 0 rgba(255,255,255,.3);
+    transform: translateX(calc(var(--index) * 100%)); transition: transform .45s cubic-bezier(.3,1.25,.4,1);
+  }
+  .app-tabs button { position: relative; display: grid; flex: 1; min-width: 0; min-height: 52px; justify-items: center; align-content: center; gap: 3px; border-radius: 999px; color: #b9cdec; font-size: 10.5px; transition: color .25s, transform .15s; }
+  .app-tabs svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s cubic-bezier(.3,1.6,.4,1); }
+  .app-tabs button:active { transform: scale(.9); }
+  .app-tabs button.is-active { color: #fff; font-weight: 650; }
+  .app-tabs button.is-active svg { transform: translateY(-1px) scale(1.15); }
+  body:has(.app-tabs) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  body:has(.app-tabs) .demo-bar { bottom: calc(86px + env(safe-area-inset-bottom)); }
+  body:has(.app-tabs):has(.demo-bar) { padding-bottom: calc(136px + env(safe-area-inset-bottom)); }
   html .cd-main { padding-bottom: 24px; }
+  html .demo-bar { border: 1px solid rgba(255,255,255,.2); background: rgba(10,24,50,.68); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); }
+}
+@keyframes app-tabs-rise { from { transform: translateY(24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .app-tabs, .app-tabs__highlight, .app-tabs svg, html .rms-shell .rms-navigation button { animation: none; transition: none; }
 }
 /* Between 860px and 900px the employee layout is already stacked. */
 @media (min-width: 861px) { .app-tabs { display: none; } }
@@ -96,16 +113,20 @@ html .att-tabs .is-active { background: #fff; color: #10243e; }
   /* A blur on the sidebar would trap the fixed tab bar inside it. */
   html .rms-shell .rms-sidebar { position: static; -webkit-backdrop-filter: none; backdrop-filter: none; }
   html .rms-shell .rms-navigation {
-    position: fixed; right: 0; bottom: 0; left: 0; z-index: 25; width: auto;
-    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--glass-edge); background: #0a1c3a;
+    position: fixed; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); left: 12px; z-index: 25; width: auto; gap: 2px; padding: 6px;
+    border: 1px solid rgba(255,255,255,.24); border-radius: 999px; background: rgba(18,40,82,.62);
+    box-shadow: 0 18px 40px rgba(2,10,28,.45), inset 0 1px 0 rgba(255,255,255,.22);
+    -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+    scroll-snap-type: x proximity;
   }
-  html .rms-shell .rms-navigation__group button { height: 48px; border-color: var(--glass-edge); background: rgba(255,255,255,.06); }
-  html .rms-shell .rms-navigation__group button.is-active { border-color: transparent; background: linear-gradient(135deg, #2f74d0, #1f9ab8); }
-  body:has(.rms-shell) { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
-  body:has(.rms-shell) .demo-bar { bottom: calc(74px + env(safe-area-inset-bottom)); }
-  body:has(.rms-shell):has(.demo-bar) { padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
-  body:has(.rms-shell) .rms-toast { bottom: calc(130px + env(safe-area-inset-bottom)); }
+  html .rms-shell .rms-navigation__group { gap: 2px; }
+  html .rms-shell .rms-navigation__group button { flex-direction: column; justify-content: center; gap: 3px; width: 78px; min-width: 78px; height: 52px; padding: 0 4px; border: 0; border-radius: 999px; background: transparent; color: #b9cdec; font-size: 10px; line-height: 1.15; text-align: center; white-space: normal; scroll-snap-align: start; transition: background .25s, transform .15s; }
+  html .rms-shell .rms-navigation__group button:active { transform: scale(.9); }
+  html .rms-shell .rms-navigation__group button.is-active { background: linear-gradient(135deg, #2f74d0, #1f9ab8); box-shadow: 0 6px 18px rgba(47,116,208,.55); color: #fff; }
+  body:has(.rms-shell) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  body:has(.rms-shell) .demo-bar { bottom: calc(86px + env(safe-area-inset-bottom)); }
+  body:has(.rms-shell):has(.demo-bar) { padding-bottom: calc(136px + env(safe-area-inset-bottom)); }
+  body:has(.rms-shell) .rms-toast { bottom: calc(142px + env(safe-area-inset-bottom)); }
   html .rms-table tbody tr, html .att-table tbody tr { border-color: #d5e0f0; background: rgba(255,255,255,.9); }
 }
 /* Keep the demo switcher off dialogs. */

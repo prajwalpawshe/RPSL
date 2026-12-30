@@ -411,8 +411,8 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
 
       <BottomTabs
         label="Candidate tabs"
-        tabs={[['home', 'Home', '⌂'], ['vacancies', 'Vacancies', '⚓'], ['applications', 'Applied', '✓'], ['documents', 'Documents', '▤'], ['profile', 'Profile', '◉']]
-          .map(([key, label, icon]) => ({ label, icon, active: section === key, onSelect: () => open(key) }))}
+        tabs={[['home', 'Home'], ['vacancies', 'Vacancies'], ['applications', 'Applied'], ['documents', 'Documents'], ['profile', 'Profile']]
+          .map(([key, label]) => ({ label, icon: key, active: section === key, onSelect: () => open(key) }))}
       />
     </div>
   )

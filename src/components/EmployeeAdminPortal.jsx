@@ -146,10 +146,10 @@ export default function EmployeeAdminPortal({ route }) {
       <BottomTabs
         label="HR tabs"
         tabs={[
-          ...[['overview', 'Home'], ['employees', 'People'], ['attendance', 'Attendance'], ['leaves', 'Leave']]
-            .map(([key, label]) => ({ label, icon: icons[key], active: section === key, onSelect: () => { setMenuOpen(false); window.location.hash = hrHref(key) } })),
+          ...[['overview', 'Home', 'home'], ['employees', 'People', 'people'], ['attendance', 'Attendance', 'attendance'], ['leaves', 'Leave', 'leave']]
+            .map(([key, label, icon]) => ({ label, icon, active: !menuOpen && section === key, onSelect: () => { setMenuOpen(false); window.location.hash = hrHref(key) } })),
           // The remaining sections are in the menu at the top of the page.
-          { label: 'More', icon: '☰', active: menuOpen, onSelect: () => { setMenuOpen((open) => !open); window.scrollTo({ top: 0 }) } },
+          { label: 'More', icon: 'more', active: menuOpen || !['overview', 'employees', 'attendance', 'leaves'].includes(section), onSelect: () => { setMenuOpen((open) => !open); window.scrollTo({ top: 0 }) } },
         ]}
       />
     </div>
