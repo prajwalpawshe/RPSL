@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { ArrowRight, Close, Menu } from '../icons.jsx'
 import { supabase } from '../../lib/supabase.js'
 import BottomTabs from '../BottomTabs.jsx'
+import PhoneVerify from './PhoneVerify.jsx'
+import { toE164, verifiedPhoneOf } from '../../lib/phone.js'
 import './CandidateDashboard.css'
 
 const BUCKET = 'candidate-private'
@@ -44,6 +46,8 @@ function ApplicationList({ applications, empty }) {
 }
 
 export default function CandidateDashboard({ user, onLogout, authError }) {
+  const [verifiedPhone, setVerifiedPhone] = useState(() => verifiedPhoneOf(user))
+  const [newPhone, setNewPhone] = useState('')
   const [candidate, setCandidate] = useState(null)
   const [form, setForm] = useState(null)
   const [applications, setApplications] = useState([])
@@ -90,6 +94,10 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
         setLoading(false)
         return
       }
+      // The stored session can be older than the account, so ask for the latest.
+      const { data: account } = await supabase.auth.getUser()
+      if (!active) return
+      if (account?.user) setVerifiedPhone(verifiedPhoneOf(account.user))
       setCandidate(data)
       setForm(toForm(data))
 
@@ -141,37 +149,56 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
     setForm((current) => ({ ...current, [name]: value }))
   }
 
+  async function storeProfile(mobile) {
+    const experienceMonths = form.experience_months === '' ? null : Number(form.experience_months)
+    if (experienceMonths !== null && (!Number.isInteger(experienceMonths) || experienceMonths < 0)) {
+      throw new Error('Enter experience as a non-negative whole number of months.')
+    }
+    const { error: saveError } = await supabase.rpc('update_my_candidate_profile', {
+      p_full_name: form.full_name.trim(),
+      p_father_name: form.father_name || null,
+      p_mother_name: form.mother_name || null,
+      p_date_of_birth: form.date_of_birth || null,
+      p_gender: form.gender || null,
+      p_mobile: mobile,
+      p_alternate_mobile: form.alternate_mobile || null,
+      p_address: form.address || null,
+      p_city: form.city || null,
+      p_state: form.state || null,
+      p_pin_code: form.pin_code || null,
+      p_qualification: form.qualification || null,
+      p_experience_months: experienceMonths,
+      p_skills: form.skills.split(',').map((skill) => skill.trim()).filter(Boolean),
+      p_category: form.category || null,
+    })
+    if (saveError) throw new Error(`Could not save your profile: ${saveError.message}`)
+    const { data, error: reloadError } = await supabase.from('candidates').select(PROFILE_COLUMNS).eq('profile_id', user.id).maybeSingle()
+    if (reloadError || !data) throw new Error(reloadError?.message || 'Profile saved, but it could not be reloaded.')
+    setCandidate(data)
+    setForm(toForm(data))
+  }
+
+  // The number just verified becomes the one RPSL sees on the profile.
+  async function phoneVerified(number) {
+    setVerifiedPhone(number)
+    setNewPhone('')
+    await run('profile', async () => {
+      await storeProfile(number)
+      setNotice('Your mobile number is verified.')
+    })
+  }
+
   function saveProfile(event) {
     event.preventDefault()
     run('profile', async () => {
       if (!form.full_name.trim() || !(form.mobile || '').trim()) throw new Error('Full name and mobile number are required.')
-      const experienceMonths = form.experience_months === '' ? null : Number(form.experience_months)
-      if (experienceMonths !== null && (!Number.isInteger(experienceMonths) || experienceMonths < 0)) {
-        throw new Error('Enter experience as a non-negative whole number of months.')
-      }
-      const { error: saveError } = await supabase.rpc('update_my_candidate_profile', {
-        p_full_name: form.full_name.trim(),
-        p_father_name: form.father_name || null,
-        p_mother_name: form.mother_name || null,
-        p_date_of_birth: form.date_of_birth || null,
-        p_gender: form.gender || null,
-        p_mobile: form.mobile.trim(),
-        p_alternate_mobile: form.alternate_mobile || null,
-        p_address: form.address || null,
-        p_city: form.city || null,
-        p_state: form.state || null,
-        p_pin_code: form.pin_code || null,
-        p_qualification: form.qualification || null,
-        p_experience_months: experienceMonths,
-        p_skills: form.skills.split(',').map((skill) => skill.trim()).filter(Boolean),
-        p_category: form.category || null,
-      })
-      if (saveError) throw new Error(`Could not save your profile: ${saveError.message}`)
-      const { data, error: reloadError } = await supabase.from('candidates').select(PROFILE_COLUMNS).eq('profile_id', user.id).maybeSingle()
-      if (reloadError || !data) throw new Error(reloadError?.message || 'Profile saved, but it could not be reloaded.')
-      setCandidate(data)
-      setForm(toForm(data))
-      setNotice('Your profile has been saved.')
+      const number = toE164(form.mobile)
+      if (!number) throw new Error('Enter a valid mobile number, with the country code if it is not Indian.')
+      // A new number is kept aside until its SMS code is entered.
+      const changed = number !== verifiedPhone
+      await storeProfile(changed ? candidate.mobile : number)
+      if (changed) setNewPhone(number)
+      setNotice(changed ? 'Profile saved. Verify the new number below to update it.' : 'Your profile has been saved.')
     })
   }
 
@@ -257,6 +284,14 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
     ['profile', 'My profile', `${completion}% complete. Keep your contact details and qualifications up to date.`],
   ]
 
+  if (!loading && candidate && !verifiedPhone) {
+    return (
+      <div className="cd cd-gate">
+        <PhoneVerify initialPhone={candidate.mobile} onVerified={phoneVerified} onCancel={onLogout} cancelLabel="Sign out" />
+      </div>
+    )
+  }
+
   return (
     <div className="cd">
       <header className="cd-mobilebar">
@@ -341,6 +376,8 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
               ))}
             </div>
           </>}
+
+          {section === 'profile' && newPhone && <PhoneVerify key={newPhone} initialPhone={newPhone} onVerified={phoneVerified} onCancel={() => { setNewPhone(''); setForm((current) => ({ ...current, mobile: candidate.mobile })); setNotice('') }} cancelLabel="Keep my old number" />}
 
           {section === 'profile' && form && <section className="cd-panel">
             <h1>My profile</h1>

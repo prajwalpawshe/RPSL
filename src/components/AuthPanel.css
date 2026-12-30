@@ -38,7 +38,7 @@
 .auth__form label { display: grid; gap: 6px; font-size: 10.5px; color: var(--ink-soft); }
 .auth__form input:not([type='checkbox']), .auth__form select { width: 100%; height: 44px; border: 1px solid var(--hair); border-radius: 9px; padding: 0 12px; outline: none; background: rgba(255,255,255,.06); color: #fff; font-size: 12px; }
 .auth__form select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, #fff 50%), linear-gradient(135deg, #fff 50%, transparent 50%); background-position: calc(100% - 18px) 23px, calc(100% - 13px) 23px; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
-.auth__form select option { color: #092734; }
+.auth__form select option { background: #0f2a37; color: #fff; }
 .auth__form input::placeholder { color: rgba(255,255,255,.38); }
 .auth__form input:focus { border-color: rgba(188,212,218,.72); box-shadow: 0 0 0 3px rgba(188,212,218,.08); }
 .auth__options { display: flex; align-items: center; justify-content: space-between; }
@@ -149,7 +149,7 @@
 .candidate-toolbar { display: grid; grid-template-columns: minmax(220px, 1fr) 170px; gap: 12px; padding: 14px; border-bottom: 1px solid rgba(255,255,255,.08); }
 .candidate-search, .candidate-filter { display: grid; gap: 5px; color: var(--ink-faint); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
 .candidate-search input, .candidate-filter select { width: 100%; height: 42px; border: 1px solid rgba(255,255,255,.12); border-radius: 9px; padding: 0 12px; background: rgba(255,255,255,.055); color: #fff; font-size: 12px; text-transform: none; letter-spacing: normal; outline: none; }
-.candidate-filter select option { color: #092734; }
+.candidate-filter select option { background: #0f2a37; color: #fff; }
 .candidate-table-wrap { overflow-x: auto; }
 .candidate-table { width: 100%; border-collapse: collapse; min-width: 760px; }
 .candidate-table th { height: 44px; padding: 0 14px; border-bottom: 1px solid rgba(255,255,255,.08); color: var(--ink-faint); font-size: 9.5px; text-align: left; text-transform: uppercase; letter-spacing: .08em; }
@@ -192,7 +192,7 @@
 .candidate-drawer dd { margin: 0; overflow-wrap: anywhere; }
 .candidate-drawer__status { display: grid; gap: 7px; margin-top: 18px; color: var(--ink-faint); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
 .candidate-drawer__status select { height: 44px; border: 1px solid var(--hair); border-radius: 9px; padding: 0 12px; background: rgba(255,255,255,.06); color: #fff; text-transform: none; }
-.candidate-drawer__status option { color: #092734; }
+.candidate-drawer__status option { background: #0f2a37; color: #fff; }
 
 @media (max-width: 820px) {
   .dashboard { grid-template-columns: 64px minmax(0,1fr); }

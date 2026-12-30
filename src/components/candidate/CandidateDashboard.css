@@ -98,3 +98,14 @@
   .cd form > .cd-button { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .cd-sidebar, .cd-card { transition: none; } }
+
+/* Mobile number verification */
+.cd.cd-gate { display: grid; grid-template-columns: minmax(0, 420px); justify-content: center; align-content: start; min-height: 100vh; padding: 48px 16px 120px; }
+.cd-verify { display: grid; gap: 14px; }
+.cd-verify > * { margin: 0; }
+.cd-verify form { display: grid; gap: 12px; }
+.cd-verify label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+.cd-verify input { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid #d5dde8; border-radius: 10px; background: #fff; color: #14233b; font: inherit; font-size: 16px; }
+.cd-verify__links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.cd-verify__links button { border: 0; padding: 4px 0; background: none; color: #1f6fd1; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.cd-verify__links button:disabled { color: #7a889c; cursor: default; }

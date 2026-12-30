@@ -36,6 +36,7 @@ body:has(.vacancy-board) .nav:not([class*="scrolled"]):not([class*="open"]) .nav
   /* One header: bell and avatar sit beside the brand. */
   html .emp-shell .emp-topbar { position: absolute; top: 9px; right: 66px; z-index: 30; min-height: 0; gap: 10px; padding: 0; }
   html .emp-topbar__user > div { display: none; }
+  html .emp-topbar .att-bell__panel { position: fixed; top: 64px; left: 12px; right: 12px; width: auto; max-height: min(440px, calc(100dvh - 170px)); }
   html .emp-content { padding-top: 18px; }
   html .emp-heading { margin-bottom: 14px; }
 

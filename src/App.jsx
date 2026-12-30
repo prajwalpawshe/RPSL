@@ -29,6 +29,8 @@ function getPage() {
   // Invitation links land on ?invite=1 with the Supabase tokens in the hash.
   if (params.has('invite') || hash.includes('type=invite')) return 'employee/set-password'
   if (params.has('reset') || hash.includes('type=recovery')) return 'login'
+  // Email confirmation links come back with the result in the hash.
+  if (hash.includes('type=signup') || hash.includes('error_code=')) return 'login'
   const route = window.location.hash.replace(/^#\/?/, '').toLowerCase()
   if (route.startsWith('employee/')) return employeePages.includes(route) ? route : 'employee/login'
   if (hrAdminPages.includes(route)) return route

@@ -12,6 +12,9 @@ export function createDemoClient(role) {
   const userId = role === 'candidate' ? CANDIDATE_USER : ADMIN_USER
   const profile = db.profiles.find((row) => row.id === userId)
   const session = { user: { id: userId, email: profile.email, user_metadata: { full_name: profile.full_name } } }
+  // The sample candidate has already verified their number.
+  const mobile = role === 'candidate' && db.candidates.find((row) => row.id === 'c1')?.mobile
+  if (mobile) Object.assign(session.user, { phone: mobile.replace(/\D/g, ''), phone_confirmed_at: now() })
   const punches = new Map() // `${employee}|${date}` -> attendance overrides
   let counter = 0
   const newId = () => `demo-new-${++counter}`
@@ -230,7 +233,13 @@ export function createDemoClient(role) {
       signInWithPassword: async () => fail(off),
       signUp: async () => fail(off),
       resetPasswordForEmail: async () => fail(off),
-      updateUser: async () => fail(off),
+      // No SMS is sent in the demo: any 6 digits verify a new number.
+      updateUser: async (changes) => (changes?.phone ? ok({ user: session.user }) : fail(off)),
+      resend: async () => ok(),
+      verifyOtp: async ({ phone }) => {
+        Object.assign(session.user, { phone: phone.replace(/\D/g, ''), phone_confirmed_at: now() })
+        return ok({ user: session.user })
+      },
       signOut: async () => {
         sessionStorage.removeItem('rpsl-demo')
         window.setTimeout(() => window.location.reload(), 0)

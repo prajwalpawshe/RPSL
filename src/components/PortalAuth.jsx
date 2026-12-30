@@ -4,6 +4,7 @@ import AdminDashboard from './AdminDashboard.jsx'
 import CandidateDashboard from './candidate/CandidateDashboard.jsx'
 import { isSupabaseConfigured, setAuthPersistence, supabase } from '../lib/supabase.js'
 import { DemoLoginButton } from './DemoAccess.jsx'
+import { toE164 } from '../lib/phone.js'
 import './AuthPanel.css'
 
 const terminalVideo = `${import.meta.env.BASE_URL}ship-terminal.mp4`
@@ -14,13 +15,28 @@ function isRecoveryLink() {
     || window.location.hash.toLowerCase().includes('type=recovery')
 }
 
+// An expired or already used confirmation link says so in the address.
+function linkError() {
+  return window.location.hash.includes('error_code=')
+    ? 'That email link has expired or was already used. Sign in, or register again to get a new one.'
+    : ''
+}
+
+// Candidates often open the email on a phone, which cannot reach a developer's
+// computer, so links requested during local testing go to the live site.
+function confirmationUrl() {
+  return ['localhost', '127.0.0.1'].includes(window.location.hostname)
+    ? 'https://prajwalpawshe.github.io/RPSL/'
+    : `${window.location.origin}${import.meta.env.BASE_URL}`
+}
+
 export default function PortalAuth() {
   const [role, setRole] = useState('candidate')
   const [mode, setMode] = useState(isRecoveryLink() ? 'reset' : 'login')
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState(null)
   const [previewMode, setPreviewMode] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(linkError)
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
@@ -167,6 +183,10 @@ export default function PortalAuth() {
         setError('Enter your full name and mobile number.')
         return
       }
+      if (!toE164(mobile)) {
+        setError('Enter a valid mobile number, with the country code if it is not Indian.')
+        return
+      }
       if (password.length < 8) {
         setError('Use a password with at least 8 characters.')
         return
@@ -184,9 +204,10 @@ export default function PortalAuth() {
           email,
           password,
           options: {
+            emailRedirectTo: confirmationUrl(),
             data: {
               full_name: fullName,
-              mobile,
+              mobile: toE164(mobile),
               category,
               vacancy_id: String(form.get('vacancy_id') || ''),
             },
@@ -205,7 +226,7 @@ export default function PortalAuth() {
       if (data.session) {
         await authorizeSession(data.session, 'candidate')
       } else {
-        setNotice('Your profile is registered. Check your email to confirm the account before signing in.')
+        setNotice('Your profile is registered. Confirm your email using the link we sent, then sign in to verify your mobile number.')
         setMode('login')
       }
       return
