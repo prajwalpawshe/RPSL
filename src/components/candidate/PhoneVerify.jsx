@@ -75,8 +75,11 @@ export default function PhoneVerify({ initialPhone, onVerified, onCancel, cancel
 
   return (
     <section className="cd-panel cd-verify">
-      <h2>Verify your mobile number</h2>
-      <p className="cd-hint">{sentTo ? `Enter the 6-digit code sent by SMS to ${sentTo}.` : 'We will send a 6-digit code to this number by SMS.'}</p>
+      <span className="cd-verify__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3" /><path d="M10.5 18.5h3" /><path d="m9.3 10.6 1.9 1.9 3.6-3.8" /></svg>
+      </span>
+      <h2>{sentTo ? 'Enter your code' : 'Verify your mobile number'}</h2>
+      <p className="cd-verify__lead">{sentTo ? <>We sent a 6-digit code by SMS to <strong>{sentTo}</strong></> : 'We will send a 6-digit code to this number by SMS.'}</p>
       {error && <p className="cd-message is-error" role="alert">{error}</p>}
       {!sentTo ? (
         <form onSubmit={sendCode} noValidate>
@@ -85,7 +88,7 @@ export default function PhoneVerify({ initialPhone, onVerified, onCancel, cancel
         </form>
       ) : (
         <form onSubmit={confirm} noValidate>
-          <label>SMS code<input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))} /></label>
+          <label>SMS code<input className="cd-verify__code" placeholder="••••••" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))} /></label>
           <button type="submit" className="cd-button" disabled={busy}>{busy ? 'Please wait…' : 'Verify number'}</button>
           <div className="cd-verify__links">
             <button type="button" onClick={resend} disabled={busy || wait > 0}>{wait ? `Resend code in ${wait}s` : 'Resend code'}</button>
@@ -93,7 +96,7 @@ export default function PhoneVerify({ initialPhone, onVerified, onCancel, cancel
           </div>
         </form>
       )}
-      <button type="button" className="cd-button is-plain" onClick={onCancel}>{cancelLabel}</button>
+      <button type="button" className="cd-verify__cancel" onClick={onCancel}>{cancelLabel}</button>
     </section>
   )
 }

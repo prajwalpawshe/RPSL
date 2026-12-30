@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowRight, Close, Menu } from '../icons.jsx'
+import { ArrowRight, Close, Logo, Menu } from '../icons.jsx'
 import { supabase } from '../../lib/supabase.js'
 import BottomTabs from '../BottomTabs.jsx'
 import PhoneVerify from './PhoneVerify.jsx'
@@ -287,6 +287,11 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
   if (!loading && candidate && !verifiedPhone) {
     return (
       <div className="cd cd-gate">
+        <p className="cd-gate__brand"><Logo className="cd-gate__logo" /><strong>RPSL</strong></p>
+        <ol className="cd-gate__steps" aria-label="Account verification">
+          <li className="is-done"><span aria-hidden="true">✓</span>Email verified</li>
+          <li aria-current="step"><span aria-hidden="true">2</span>Mobile number</li>
+        </ol>
         <PhoneVerify initialPhone={candidate.mobile} onVerified={phoneVerified} onCancel={onLogout} cancelLabel="Sign out" />
       </div>
     )
