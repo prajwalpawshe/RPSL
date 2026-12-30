@@ -1,9 +1,13 @@
 import { createClient } from '@supabase/supabase-js'
+import { createDemoClient } from './demo/client.js'
+import { demoRole } from './demo/mode.js'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey)
+const hasProject = Boolean(supabaseUrl && supabaseAnonKey)
+// Demo mode never creates the real client, so it cannot reach real records.
+export const isSupabaseConfigured = Boolean(demoRole) || hasProject
 
 const persistenceKey = 'rpsl-auth-persistence'
 
@@ -38,6 +42,8 @@ export function setAuthPersistence(rememberMe) {
   else localStorage.removeItem(persistenceKey)
 }
 
-export const supabase = isSupabaseConfigured
-  ? createClient(supabaseUrl, supabaseAnonKey, { auth: { storage: authStorage } })
-  : null
+function createRealClient() {
+  return hasProject ? createClient(supabaseUrl, supabaseAnonKey, { auth: { storage: authStorage } }) : null
+}
+
+export const supabase = demoRole ? createDemoClient(demoRole) : createRealClient()

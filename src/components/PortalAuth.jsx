@@ -3,6 +3,7 @@ import { ArrowRight } from './icons.jsx'
 import AdminDashboard from './AdminDashboard.jsx'
 import CandidateDashboard from './candidate/CandidateDashboard.jsx'
 import { isSupabaseConfigured, setAuthPersistence, supabase } from '../lib/supabase.js'
+import { DemoLoginButton } from './DemoAccess.jsx'
 import './AuthPanel.css'
 
 const terminalVideo = `${import.meta.env.BASE_URL}ship-terminal.mp4`
@@ -337,6 +338,8 @@ export default function PortalAuth() {
 
         {role === 'candidate' && mode === 'login' && <p className="auth__register">New to RPSL? <button type="button" onClick={() => { setMode('register'); setError(''); setNotice('') }}>Create a candidate profile</button></p>}
         {mode === 'register' && <p className="auth__register">Already registered? <button type="button" onClick={() => { setMode('login'); setError(''); setNotice('') }}>Return to sign in</button></p>}
+
+        {mode === 'login' && <DemoLoginButton />}
 
         {!isSupabaseConfigured && mode === 'login' && role === 'admin' && (
           <div className="auth__preview-warning"><strong>Setup required for secure access</strong><span>Connect Supabase to sign in. The preview below contains sample records only.</span><button type="button" onClick={() => setPreviewMode(true)}>Preview admin dashboard</button></div>

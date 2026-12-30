@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { DemoLoginButton } from '../DemoAccess.jsx'
 import { isSupabaseConfigured, setAuthPersistence, supabase } from '../../lib/supabase.js'
 import { canManageEmployees, isActiveEmployee, loadAccess } from '../../lib/employeeAccess.js'
 import { DEFAULT_TIMEZONE, errorMessage } from '../../lib/attendance.js'
@@ -233,6 +234,7 @@ export default function EmployeeLogin({ mode, notice = '', onEmployeeSignedIn })
           </button>
         </form>
 
+        <DemoLoginButton />
         <p className="emp-auth__secure"><span aria-hidden="true">●</span> Invitation-only accounts · Encrypted sign-in</p>
         <p className="auth__register">Candidate or recruitment admin? <a href="#/login">Use the main sign-in</a></p>
       </div>

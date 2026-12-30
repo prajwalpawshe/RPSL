@@ -3,6 +3,7 @@ import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import InstallPrompt from './components/InstallPrompt.jsx'
+import DemoBar from './components/DemoAccess.jsx'
 
 // Portals load on demand so the public site stays fast for visitors.
 const AuthPanel = lazy(() => import('./components/PortalAuth.jsx'))
@@ -94,6 +95,7 @@ export default function App() {
         Skip to content
       </a>
       <InstallPrompt />
+      <DemoBar page={page} />
       <Navbar page={page} />
       <main id="main" tabIndex="-1">
         <ErrorBoundary key={page}>
