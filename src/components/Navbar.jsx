@@ -30,9 +30,9 @@ export default function Navbar({ page }) {
           {links.map((link) => (
             <li key={link.label}>
               <a
-                className={page === link.route || (link.route === 'services' && page === 'vacancies') ? 'is-active' : ''}
+                className={page === link.route || (link.route === 'services' && page.startsWith('vacancies')) ? 'is-active' : ''}
                 href={link.href}
-                aria-current={page === link.route || (link.route === 'services' && page === 'vacancies') ? 'page' : undefined}
+                aria-current={page === link.route || (link.route === 'services' && page.startsWith('vacancies')) ? 'page' : undefined}
               >
                 {link.label}
               </a>
@@ -62,9 +62,9 @@ export default function Navbar({ page }) {
             {links.map((link) => (
               <li key={link.label}>
                 <a
-                  className={page === link.route || (link.route === 'services' && page === 'vacancies') ? 'is-active' : ''}
+                  className={page === link.route || (link.route === 'services' && page.startsWith('vacancies')) ? 'is-active' : ''}
                   href={link.href}
-                  aria-current={page === link.route || (link.route === 'services' && page === 'vacancies') ? 'page' : undefined}
+                  aria-current={page === link.route || (link.route === 'services' && page.startsWith('vacancies')) ? 'page' : undefined}
                   onClick={() => setOpen(false)}
                 >
                   {link.label}

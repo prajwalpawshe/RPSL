@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { expiryState, filterVacancies, progressOf } from './seafarer.js'
+import { expiryState, filterVacancies, progressOf , audienceOf } from './seafarer.js'
 
 // Only the pure helpers are tested, so no database client is started.
 vi.mock('./supabase.js', () => ({ supabase: null }))
@@ -29,4 +29,11 @@ describe('progressOf', () => {
     expect(progressOf('Rejected')).toBeNull()
     expect(progressOf('On Hold')).toBeNull()
   })
+})
+
+it('works out who a vacancy is open to', () => {
+  expect(audienceOf({ open_to: 'VLC', rank: 'GP Rating' })).toBe('VLC')
+  expect(audienceOf({ job_title: 'GP Rating Trainee' })).toBe('GP Rating')
+  expect(audienceOf({ job_title: 'Open CDC Deck Hand' })).toBe('Open CDC')
+  expect(audienceOf({ job_title: 'Trainee OS' })).toBeNull()
 })

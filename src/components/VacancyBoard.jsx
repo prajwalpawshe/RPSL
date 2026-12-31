@@ -3,19 +3,21 @@ import { supabase } from '../lib/supabase.js'
 import './VacancyBoard.css'
 import ShipLoader from './loader/ShipLoader.jsx'
 import VacancyFilters from './seafarer/VacancyFilters.jsx'
-import { filterVacancies, selectVacancies } from '../lib/seafarer.js'
+import { AUDIENCES, audienceOf, audienceText, filterVacancies, selectVacancies } from '../lib/seafarer.js'
 
 function formatDate(value) {
   if (!value) return ''
   return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(value))
 }
 
-export default function VacancyBoard({ limit }) {
+export default function VacancyBoard({ limit, audience }) {
+  const group = AUDIENCES.find((item) => item.slug === audience)
   const [vacancies, setVacancies] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [filters, setFilters] = useState({})
-  const shown = filterVacancies(vacancies, filters)
+  const listed = group ? vacancies.filter((vacancy) => audienceOf(vacancy) === group.value) : vacancies
+  const shown = filterVacancies(listed, filters)
 
   useEffect(() => {
     let active = true
@@ -55,24 +57,29 @@ export default function VacancyBoard({ limit }) {
         <header className="vacancy-board__heading">
           <div>
             <p className="vacancy-board__eyebrow">{limit ? 'Recently posted' : 'Join our crew'}</p>
-            <h2>{limit ? <>Latest <em>Vacancies</em></> : <>Open <em>Positions</em></>}</h2>
-            <p>{limit ? 'The newest open roles across RPSL-managed vessels.' : 'Explore open roles and find the right position for your next voyage.'}</p>
+            <h2>{limit ? <>Latest <em>Vacancies</em></> : group ? <>{group.label} <em>Vacancies</em></> : <>Open <em>Positions</em></>}</h2>
+            <p>{limit ? 'The newest open roles across RPSL-managed vessels.' : group ? (group.hint ? `Open to both ${group.hint} candidates.` : `Open roles for ${group.label} candidates.`) : 'Explore open roles and find the right position for your next voyage.'}</p>
           </div>
           {limit
             ? <a className="vacancy-board__all" href="#/vacancies">View all vacancies <span aria-hidden="true">→</span></a>
             : <a className="vacancy-board__all" href="#/services">Back to current vacancies <span aria-hidden="true">→</span></a>}
         </header>
 
+        {!limit && <nav className="vacancy-board__tabs" aria-label="Who can apply">
+          <a href="#/vacancies" aria-current={group ? undefined : 'page'}>All</a>
+          {AUDIENCES.map((item) => <a key={item.slug} href={`#/vacancies/${item.slug}`} aria-current={group === item ? 'page' : undefined}>{item.label}{item.hint && <small>{item.hint}</small>}</a>)}
+        </nav>}
+
         {loading && <ShipLoader label="Loading open vacancies…" />}
         {error && <p className="vacancy-board__message is-error" role="alert">{error}</p>}
-        {!loading && !error && vacancies.length === 0 && (
-          <p className="vacancy-board__message">There are no open vacancies right now. Please check back soon.</p>
+        {!loading && !error && listed.length === 0 && (
+          <p className="vacancy-board__message">There are no open {group ? `${group.label} ` : ''}vacancies right now. Please check back soon.</p>
         )}
 
-        {!limit && !loading && !error && vacancies.length > 0 && <VacancyFilters vacancies={vacancies} value={filters} onChange={setFilters} />}
-        {!loading && !error && vacancies.length > 0 && !shown.length && <p className="vacancy-board__message">No vacancies match your search.</p>}
+        {!limit && !loading && !error && listed.length > 0 && <VacancyFilters vacancies={listed} value={filters} onChange={setFilters} />}
+        {!loading && !error && listed.length > 0 && !shown.length && <p className="vacancy-board__message">No vacancies match your search.</p>}
 
-        {!loading && !error && vacancies.length > 0 && (
+        {!loading && !error && listed.length > 0 && (
           <div className="vacancy-board__list">
             {shown.map((vacancy) => (
               <article className="vacancy-card" key={vacancy.id}>
@@ -85,6 +92,7 @@ export default function VacancyBoard({ limit }) {
                 {vacancy.description && <p className="vacancy-card__description">{vacancy.description}</p>}
                 <dl>
                   <div><dt>Openings</dt><dd>{vacancy.openings}</dd></div>
+                  {audienceOf(vacancy) && <div><dt>Who can apply</dt><dd>{audienceText(audienceOf(vacancy))}</dd></div>}
                   {vacancy.rank && <div><dt>Rank</dt><dd>{vacancy.rank}</dd></div>}
                   {vacancy.vessel_type && <div><dt>Vessel</dt><dd>{vacancy.vessel_type}</dd></div>}
                   {vacancy.joining_date && <div><dt>Joining</dt><dd>{formatDate(vacancy.joining_date)}</dd></div>}

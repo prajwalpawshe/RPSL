@@ -127,3 +127,11 @@
   .vacancy-card__apply { grid-column: 1; }
   .vacancy-card__apply { grid-row: auto; justify-self: start; margin-top: 8px; }
 }
+
+.vacancy-board__tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.vacancy-board__tabs a {
+  display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 8px 18px;
+  border: 1px solid rgba(9,39,52,.22); border-radius: 999px; color: #092734; font-size: 13px; font-weight: 600; line-height: 1.2;
+}
+.vacancy-board__tabs a small { font-size: 10px; font-weight: 400; opacity: .72; }
+.vacancy-board__tabs a[aria-current] { border-color: #092734; background: #092734; color: #fff; }

@@ -36,6 +36,7 @@ function getPage() {
   if (route.startsWith('employee/work/')) return 'employee/work'
   if (route.startsWith('employee/')) return employeePages.includes(route) ? route : 'employee/login'
   if (hrAdminPages.includes(route)) return route
+  if (['vacancies/gp-rating', 'vacancies/open-cdc', 'vacancies/vlc'].includes(route)) return route
   // Dashboard sections, such as #/login/vacancies.
   if (route.startsWith('login/')) return 'login'
   return validPages.includes(route) ? route : 'home'
@@ -59,6 +60,9 @@ export default function App() {
       home: 'RPSL — Maritime Careers and Vessel Vacancies',
       services: 'RPSL Vacancies — Current Shipboard Openings',
       vacancies: 'RPSL Vacancies — All Open Shipboard Roles',
+      'vacancies/gp-rating': 'RPSL — GP Rating Vacancies',
+      'vacancies/open-cdc': 'RPSL — Open CDC Vacancies',
+      'vacancies/vlc': 'RPSL — VLC Vacancies',
       network: 'RPSL Careers — GP Rating',
       about: 'RPSL Careers — Open CDC Candidates',
       fleet: 'RPSL — Our Managed Vessels',
@@ -90,11 +94,12 @@ export default function App() {
 
   // One key per portal, so switching tabs inside a portal keeps it on screen
   // instead of rebuilding it and checking the session again.
+  const isVacancyRoute = page.split('/')[0] === 'vacancies'
   const view = isEmployeeAdminRoute
     ? 'hr'
     : isEmployeeRoute && !['employee/login', 'employee/hr-login', 'employee/set-password'].includes(page)
       ? 'employee'
-      : page
+      : isVacancyRoute ? 'vacancies' : page
 
   return (
     <>
@@ -116,8 +121,8 @@ export default function App() {
           <Suspense fallback={<PageLoading />}>
             {page === 'login'
               ? <AuthPanel />
-              : page === 'vacancies'
-                ? <VacancyBoard />
+              : isVacancyRoute
+                ? <VacancyBoard key={page} audience={page.split('/')[1]} />
               : isEmployeeRoute
                 ? <EmployeePortal route={page} />
                 : isEmployeeAdminRoute

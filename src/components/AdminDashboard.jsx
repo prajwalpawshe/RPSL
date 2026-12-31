@@ -4,7 +4,7 @@ import { HR_ROLES } from '../lib/employeeAccess.js'
 import HRWorkspace, { HR_SECTIONS } from './hr/HRWorkspace.jsx'
 import { APPROVER_ROLES, approvalEnabled, vacancyState } from '../lib/vacancyApproval.js'
 import SeafarerInfo from './seafarer/SeafarerInfo.jsx'
-import { RANKS, SEAFARER_DOCUMENTS, VESSEL_TYPES, seafarerEnabled } from '../lib/seafarer.js'
+import { AUDIENCES, RANKS, SEAFARER_DOCUMENTS, VESSEL_TYPES, audienceEnabled, audienceText, seafarerEnabled } from '../lib/seafarer.js'
 import './AdminDashboard.css'
 import Accent from './Accent.jsx'
 import ShipLoader from './loader/ShipLoader.jsx'
@@ -119,6 +119,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
   const [toast, setToast] = useState('')
   const [showVacancyForm, setShowVacancyForm] = useState(false)
   const [seafarerOn, setSeafarerOn] = useState(false)
+  const [audienceOn, setAudienceOn] = useState(false)
   const [showUploadForm, setShowUploadForm] = useState(false)
   const [moduleRecords, setModuleRecords] = useState({})
   const [moduleErrors, setModuleErrors] = useState({})
@@ -156,6 +157,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
       setVacancies(vacancyResult.data)
       setApprovalOn(await approvalEnabled())
       setSeafarerOn(await seafarerEnabled())
+      setAudienceOn(await audienceEnabled())
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : 'Unable to load recruitment data.')
     } finally {
@@ -340,6 +342,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
     }
     if (approvalOn && !approver) Object.assign(vacancy, { status: 'Draft', approval_status: 'pending_approval' })
     if (seafarerOn) Object.assign(vacancy, { rank: form.get('rank') || null, vessel_type: form.get('vessel_type') || null, joining_date: form.get('joining_date') || null })
+    if (audienceOn) vacancy.open_to = form.get('open_to') || null
     if (previewMode || !supabase) {
       setVacancies((current) => [{ ...vacancy, id: `preview-${Date.now()}`, vacancy_code: 'PREVIEW', applications: [{ count: 0 }] }, ...current])
       setToast('Preview only — vacancy was not saved.')
@@ -646,7 +649,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
       </div>
 
       {selected && <CandidateDrawer candidate={selected} onClose={() => setSelected(null)} onStageChange={changeStage} onSaveRemarks={saveRemarks} />}
-      {showVacancyForm && <VacancyModal seafarer={seafarerOn} needsApproval={approvalOn && !approver} onClose={() => setShowVacancyForm(false)} onSubmit={addVacancy} />}
+      {showVacancyForm && <VacancyModal seafarer={seafarerOn} audience={audienceOn} needsApproval={approvalOn && !approver} onClose={() => setShowVacancyForm(false)} onSubmit={addVacancy} />}
       {showUploadForm && <FileUploadModal seafarer={seafarerOn} candidates={candidates} section={section} onClose={() => setShowUploadForm(false)} onSubmit={uploadCandidateFile} />}
       {toast && <div className="rms-toast" role="status">{toast}</div>}
     </section>
@@ -751,7 +754,7 @@ function ApprovalBox({ vacancy, onDecide }) {
   </div>
 }
 
-function VacancyModal({ seafarer, needsApproval, onClose, onSubmit }) {
+function VacancyModal({ seafarer, audience, needsApproval, onClose, onSubmit }) {
   return <div className="rms-modal-layer" role="dialog" aria-modal="true" aria-label="Create vacancy">
     <button className="rms-drawer-backdrop" type="button" onClick={onClose} aria-label="Close vacancy form" />
     <form className="rms-modal" onSubmit={onSubmit}>
@@ -759,6 +762,7 @@ function VacancyModal({ seafarer, needsApproval, onClose, onSubmit }) {
       <label>Job title<input required name="job_title" placeholder="e.g. GP Rating Trainee" /></label>
       <div className="rms-modal__row"><label>Department<select name="department"><option>Deck</option><option>Engine</option><option>Offshore</option><option>Support</option></select></label><label>Openings<input required min="1" type="number" name="openings" defaultValue="1" /></label></div>
       <label>Location<input name="location" placeholder="Vessel or port location" /></label>
+      {audience && <label>Who can apply<select name="open_to" required><option value="">Select</option>{AUDIENCES.map((item) => <option key={item.value} value={item.value}>{audienceText(item.value)}</option>)}</select></label>}
       {seafarer && <>
         <div className="rms-modal__row"><label>Rank<select name="rank"><option value="">Select</option>{RANKS.map((rank) => <option key={rank}>{rank}</option>)}</select></label><label>Vessel type<select name="vessel_type"><option value="">Select</option>{VESSEL_TYPES.map((type) => <option key={type}>{type}</option>)}</select></label></div>
         <label>Joining date<input type="date" name="joining_date" /></label>

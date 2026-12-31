@@ -34,6 +34,7 @@ const pageContent = {
     title: <>Start at Sea.<br /><em>Grow</em> Worldwide.</>,
     sub: 'GP Rating candidates can begin a professional maritime career through vessel-based vacancies, guided operations and advancement opportunities.',
     cta: 'Check GP Rating openings',
+    href: '#/vacancies/gp-rating',
     routeLabel: 'Candidate pathway',
     origin: 'GP Rating',
     destination: 'Ratings & Officers',
@@ -45,6 +46,7 @@ const pageContent = {
     title: <>Open CDC.<br /><em>Open</em> Possibilities.</>,
     sub: 'Candidates with a valid CDC and the required certificates can apply for suitable deck and engine vacancies on RPSL vessels.',
     cta: 'Find CDC vacancies',
+    href: '#/vacancies/open-cdc',
     routeLabel: 'Candidate availability',
     origin: 'Open CDC',
     destination: 'Vessel assignment',
@@ -156,7 +158,7 @@ export default function Hero({ page = 'home' }) {
             </p>
 
             <div className="hero__cta">
-              <a className="btn btn--flame hero__go" href={page === 'services' ? '#/vacancies' : '#/services'}>
+              <a className="btn btn--flame hero__go" href={content.href || (page === 'services' ? '#/vacancies' : '#/services')}>
                 {content.cta}
                 <span className="hero__go-dot" aria-hidden="true"><ArrowRight /></span>
               </a>
@@ -200,8 +202,12 @@ export default function Hero({ page = 'home' }) {
           <span className="hero__watermark" aria-hidden="true">RPSL</span>
           <div className="hero__metrics">
             <div><strong>24/7</strong><span>Candidate support</span></div>
-            <div><strong>GP</strong><span>Rating opportunities</span></div>
-            <div><strong>CDC</strong><span>Open candidate roles</span></div>
+            {page === 'about'
+              ? <div><strong>CDC</strong><span>Open CDC opportunities</span></div>
+              : <>
+                <div><strong>GP</strong><span>Rating opportunities</span></div>
+                <div><strong>CDC</strong><span>Open candidate roles</span></div>
+              </>}
           </div>
         </div>
       </section>

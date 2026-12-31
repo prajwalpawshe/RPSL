@@ -12,7 +12,7 @@ import SeafarerForm from '../seafarer/SeafarerForm.jsx'
 import LiveSelfie from '../seafarer/LiveSelfie.jsx'
 import ProgressTracker from '../seafarer/ProgressTracker.jsx'
 import VacancyFilters from '../seafarer/VacancyFilters.jsx'
-import { SEAFARER_DOCUMENTS, expiryState, filterVacancies, seafarerEnabled, selectVacancies } from '../../lib/seafarer.js'
+import { SEAFARER_DOCUMENTS, expiryState, filterVacancies, seafarerEnabled, audienceOf, audienceText, selectVacancies } from '../../lib/seafarer.js'
 
 const BUCKET = 'candidate-private'
 const PROFILE_COLUMNS = 'id,candidate_code,full_name,father_name,mother_name,date_of_birth,gender,mobile,alternate_mobile,email,address,city,state,pin_code,qualification,experience_months,skills,category'
@@ -474,6 +474,7 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
             {vacancies.length ? shownVacancies.map((vacancy) => (
               <article className="cd-row" key={vacancy.id}>
                 <div><strong>{vacancy.job_title}</strong><small>{vacancy.department} · {vacancy.location || 'Location to be confirmed'} · {vacancy.openings} opening(s)</small>
+                  {audienceOf(vacancy) && <small>Who can apply: {audienceText(audienceOf(vacancy))}</small>}
                   {(vacancy.rank || vacancy.vessel_type || vacancy.joining_date) && <small>{[vacancy.rank, vacancy.vessel_type, vacancy.joining_date && `Joining ${formatDate(vacancy.joining_date)}`].filter(Boolean).join(' · ')}</small>}
                 </div>
                 {appliedRoles.has(roleKey(vacancy))
