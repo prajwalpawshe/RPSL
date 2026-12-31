@@ -1,0 +1,152 @@
+.dock-toggle, .dock-tip { display: none; }
+.cd-sidebar nav button svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cd-sidebar nav button { display: flex; align-items: center; gap: 11px; }
+
+@media (min-width: 1101px) {
+  html:root { --dock-w: 264px; }
+  html:root[data-sidebar="mini"] { --dock-w: 96px; }
+
+  html:root body .cd { grid-template-columns: var(--dock-w) minmax(0, 1fr); transition: grid-template-columns .3s ease; }
+  html:root body :is(.cd-sidebar, .emp-sidebar, .rms-sidebar) {
+    position: sticky; top: 12px; align-self: flex-start; box-sizing: border-box; flex: none;
+    width: calc(var(--dock-w) - 12px); min-width: 0; height: calc(var(--app-height) - 24px); min-height: 0; margin: 12px 0 12px 12px;
+    overflow-x: hidden; overflow-y: auto; scrollbar-width: none;
+    border-width: 1px; border-style: solid; border-radius: 28px;
+    -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4);
+    transition: width .3s ease, padding .3s ease;
+  }
+  html:root body .cd-sidebar { align-self: start; }
+  html:root body :is(.cd-sidebar nav button, .cd-sidebar__footer a, .cd-sidebar__footer button, .emp-nav__group a, .emp-sidebar__signout, .rms-navigation__group button) { border-radius: 999px; transition: transform .15s ease, background-color .2s ease; }
+  html:root body :is(.cd-sidebar nav button, .emp-nav__group a, .rms-navigation__group button):active { transform: scale(.96); }
+
+  body:has(.cd-sidebar, .emp-sidebar, .rms-sidebar) .dock-toggle {
+    position: fixed; top: 40px; left: calc(var(--dock-w) - 15px); z-index: 45; display: grid; width: 30px; height: 30px; place-items: center;
+    padding: 0 0 3px; border: 1px solid rgba(30,70,150,.18); border-radius: 50%; background: #fff; color: #10295c; font-size: 19px; line-height: 1; cursor: pointer;
+    box-shadow: 0 6px 16px rgba(20,40,90,.28); transition: left .3s ease;
+  }
+  .dock-tip { position: fixed; z-index: 70; display: block; padding: 7px 13px; border-radius: 999px; background: #fff; color: #10295c; font-size: 13px; font-weight: 600; white-space: nowrap; transform: translateY(-50%); box-shadow: 0 8px 22px rgba(10,25,60,.3); pointer-events: none; animation: dock-tip .18s ease-out; }
+
+  /* Shrunk to icons. */
+  html:root[data-sidebar="mini"] body :is(.cd-sidebar, .emp-sidebar, .rms-sidebar) { padding: 16px 10px; }
+  html:root[data-sidebar="mini"] body .cd-sidebar > * { zoom: 1; }
+  html:root[data-sidebar="mini"] body .cd-sidebar__avatar { width: 46px; height: 46px; font-size: 15px; }
+  html:root[data-sidebar="mini"] body :is(.cd-sidebar__name, .cd-sidebar__footer small) { display: none; }
+  html:root[data-sidebar="mini"] body :is(.cd-sidebar nav button, .cd-sidebar__footer a, .cd-sidebar__footer button) { display: flex; justify-content: center; align-items: center; width: 48px; min-height: 48px; margin: 0 auto; padding: 0; font-size: 0; gap: 0; }
+  html:root[data-sidebar="mini"] body .cd-sidebar nav button svg { width: 21px; height: 21px; }
+  html:root[data-sidebar="mini"] body .cd-sidebar__footer a::before { content: '↗'; font-size: 19px; }
+  html:root[data-sidebar="mini"] body .cd-sidebar__footer button::before { content: '⏻'; font-size: 19px; }
+
+  html:root[data-sidebar="mini"] body .emp-sidebar__top { justify-content: center; padding: 0 0 14px; }
+  html:root[data-sidebar="mini"] body .emp-brand strong { display: none; }
+  html:root[data-sidebar="mini"] body :is(.emp-nav__group > p, .rms-navigation__group > p) { height: 1px; margin: 8px 12px; padding: 0; overflow: hidden; background: rgba(120,150,210,.35); font-size: 0; }
+  html:root[data-sidebar="mini"] body .emp-nav__group a { justify-content: center; width: 48px; min-height: 48px; margin: 2px auto; padding: 0; gap: 0; font-size: 0; }
+  html:root[data-sidebar="mini"] body .emp-nav__group a > span { width: auto; font-size: 19px; }
+  html:root[data-sidebar="mini"] body .emp-sidebar__signout { width: 48px; min-height: 48px; margin: 8px auto 0; flex: none; font-size: 0; }
+  html:root[data-sidebar="mini"] body .emp-sidebar__signout::before { content: '⏻'; font-size: 19px; }
+
+  html:root[data-sidebar="mini"] body .rms-brand { justify-content: center; }
+  html:root[data-sidebar="mini"] body .rms-brand > span:last-child { display: none; }
+  html:root[data-sidebar="mini"] body .rms-sidebar__search { justify-content: center; }
+  html:root[data-sidebar="mini"] body .rms-sidebar__search input { display: none; }
+  html:root[data-sidebar="mini"] body .rms-navigation__group button { justify-content: center; width: 42px; min-height: 40px; margin: 1px auto; padding: 0; gap: 0; }
+  html:root[data-sidebar="mini"] body .rms-navigation__group button > span:last-child { display: none; }
+  html:root[data-sidebar="mini"] body .rms-sidebar__account { flex-direction: column; justify-content: center; gap: 6px; }
+  html:root[data-sidebar="mini"] body .rms-sidebar__account > div:not(.rms-sidebar__avatar) { display: none; }
+  html:root[data-sidebar="mini"] body .rms-sidebar__account button { margin: 0; }
+}
+
+@keyframes dock-tip { from { opacity: 0; transform: translate(-6px, -50%); } }
+@media (prefers-reduced-motion: reduce) {
+  html:root body :is(.cd, .cd-sidebar, .emp-sidebar, .rms-sidebar, .dock-toggle, .dock-tip) { transition: none; animation: none; }
+}
+/* The night menu text turned dark under the pointer. */
+html:root[data-theme="night"] body .rms-shell .rms-navigation__group button:hover { color: #fff; }
+
+/* The menus still scroll, without a scrollbar across the glass. */
+@media (min-width: 1101px) {
+  html:root body :is(.cd-sidebar, .emp-sidebar, .rms-sidebar), html:root body :is(.cd-sidebar, .emp-sidebar, .rms-sidebar) nav { scrollbar-width: none; overflow-x: hidden; }
+  html:root body :is(.cd-sidebar, .emp-sidebar, .rms-sidebar) nav::-webkit-scrollbar { display: none; }
+}
+
+/* Pointing at an item: one soft pill on the item itself, so it cannot drift. */
+@media (min-width: 1101px) {
+  html:root body :is(.cd-sidebar, .emp-sidebar, .rms-sidebar) :is(nav button, .emp-nav__group a, .rms-navigation__group button):not(.is-active):hover {
+    background: rgba(120,160,255,.18); box-shadow: inset 0 0 0 1px rgba(255,255,255,.75), 0 4px 14px rgba(60,100,200,.18);
+  }
+  html:root[data-theme="night"] body :is(.cd-sidebar, .emp-sidebar, .rms-sidebar) :is(nav button, .emp-nav__group a, .rms-navigation__group button):not(.is-active):hover {
+    box-shadow: inset 0 0 0 1px rgba(150,190,255,.5), 0 4px 14px rgba(40,90,220,.3);
+  }
+
+  /* Items fade out at the top and bottom of a long menu instead of being cut. */
+  html:root body :is(.emp-sidebar, .rms-sidebar) nav {
+    min-height: 0; padding-block: 10px;
+    -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  }
+}
+
+/* Shorter screens: tighter rows, so more of the menu fits. */
+@media (min-width: 1101px) and (max-height: 860px) {
+  html:root body .emp-sidebar .emp-nav__group { margin-bottom: 4px; }
+  html:root body .emp-sidebar .emp-nav__group > p { padding-block: 6px 3px; }
+  html:root body .emp-sidebar .emp-nav__group a { min-height: 34px; margin-block: 1px; }
+  html:root[data-sidebar="mini"] body .emp-sidebar .emp-nav__group a { width: 38px; min-height: 38px; margin: 1px auto; }
+  html:root[data-sidebar="mini"] body .emp-sidebar .emp-nav__group > p { margin: 4px 12px; padding: 0; }
+  html:root[data-sidebar="mini"] body .emp-sidebar__signout { width: 40px; min-height: 40px; }
+}
+
+/* The candidate menu is short: keep every item showing on a low screen. */
+@media (min-width: 1101px) and (max-height: 760px) {
+  html:root body .cd-sidebar { padding-block: 16px 12px; }
+  html:root body .cd-sidebar nav { flex: none; gap: 2px; margin-top: 12px; }
+  html:root body .cd-sidebar nav button { min-height: 36px; }
+  html:root body .cd-sidebar__avatar { width: 56px; height: 56px; font-size: 18px; }
+  html:root body .cd-sidebar__footer { gap: 6px; padding-top: 10px; }
+  html:root body .cd-sidebar__footer :is(a, button) { min-height: 34px; }
+  html:root body .cd-sidebar__footer small { display: none; }
+}
+
+/* Demo mode: keep its spare room inside the page, so no strip shows underneath
+   and the menu does not ride up at the end of a page. */
+@media (min-width: 1101px) {
+  html:root body:has(.cd-sidebar, .emp-sidebar, .rms-sidebar):has(.demo-bar) { padding-bottom: 0; }
+  html:root body:has(.demo-bar) :is(.cd-main, .emp-content, .rms-content) { padding-bottom: 76px; }
+}
+
+/* The menu runs the full height of the window, with no gap above or below. */
+@media (min-width: 1101px) {
+  html:root body :is(.cd-sidebar, .emp-sidebar, .rms-sidebar) { top: 0; height: var(--app-height); margin: 0; width: var(--dock-w); border-width: 0 1px 0 0; border-radius: 0 28px 28px 0; }
+  html:root body:has(.cd-sidebar, .emp-sidebar, .rms-sidebar) .dock-toggle { top: 28px; left: calc(var(--dock-w) - 15px); padding: 0; }
+  .dock-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s ease; }
+  .dock-toggle[aria-pressed="true"] svg { transform: rotate(180deg); }
+}
+
+/* Matching line icons. */
+html:root body .emp-nav__group a > span { display: grid; place-items: center; width: 20px; }
+html:root body .emp-nav__group a > span svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (min-width: 1101px) {
+  html:root[data-sidebar="mini"] body .emp-nav__group a > span { width: 22px; }
+  html:root[data-sidebar="mini"] body .emp-nav__group a > span svg { width: 22px; height: 22px; }
+  html:root[data-sidebar="mini"] body :is(.cd-sidebar__footer a, .cd-sidebar__footer button, .emp-sidebar__signout)::before {
+    content: ''; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--mini-icon) center / contain no-repeat; mask: var(--mini-icon) center / contain no-repeat;
+  }
+  html:root body .cd-sidebar__footer a { --mini-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E"); }
+  html:root body :is(.cd-sidebar__footer button, .emp-sidebar__signout) { --mini-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h10'/%3E%3C/svg%3E"); }
+  html:root[data-sidebar="mini"] body .emp-sidebar__signout { display: grid; place-items: center; }
+}
+
+/* Page titles: two typefaces, with the last word in a colour blend. */
+html:root body :is(.cd, .emp-shell, .rms-shell) h1 .accent {
+  display: inline-block; padding: 0 .1em .12em 0; font-family: var(--font-italic); font-size: 1.16em; font-weight: 400; line-height: 1.15;
+  background: linear-gradient(92deg, #e8590c 0%, #d6336c 48%, #5b3fe0 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+html:root[data-theme="night"] body :is(.cd, .emp-shell, .rms-shell) h1 .accent {
+  background-image: linear-gradient(92deg, #ffb36b 0%, #ff85c8 48%, #8fc2ff 100%);
+}
+
+/* The header bar and search boxes are curved like the menu. */
+@media (min-width: 1101px) {
+  html:root body :is(.rms-topbar, .emp-topbar) { margin: 0 12px; border-width: 0 1px 1px; border-style: solid; border-radius: 0 0 28px 28px; padding-inline: 24px; box-shadow: 0 10px 26px rgba(20,40,90,.14); }
+}
+html:root body :is(.rms-global-search, .rms-sidebar__search, .rms-search) { border-radius: 999px; }
+html:root body :is(.cd, .emp-shell, .rms-shell) input:is([type="search"], .att-input[type="search"]) { border-radius: 999px; padding-inline: 16px; }
+.emp-punch__label svg { width: 17px; height: 17px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }

@@ -6,6 +6,7 @@ import { EmptyState, Loading, Message } from '../attendance/AttendanceUI.jsx'
 const statuses = ['Active', 'On Leave', 'Suspended', 'Exited']
 const statusTone = { Active: 'present', 'On Leave': 'leave', Suspended: 'late', Exited: 'none' }
 const roleLabels = { hr_manager: 'HR manager', hr_admin: 'HR admin', super_admin: 'Super admin', admin: 'Admin', company_admin: 'Company admin' }
+const statusNames = { Suspended: 'On hold', Exited: 'Removed' }
 const pageSize = 25
 const e164 = /^\+[1-9]\d{7,14}$/
 
@@ -31,12 +32,20 @@ export default function HREmployees({ departments }) {
   const [version, setVersion] = useState(0)
   const [features, setFeatures] = useState({ sms: false, whatsapp: false, canGrantHr: false, loaded: false })
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState('Active')
+  const [statusFilter, setStatusFilter] = useState('current')
   const [departmentFilter, setDepartmentFilter] = useState('')
   const [page, setPage] = useState(1)
   const [editing, setEditing] = useState(null) // employee row, or 'new'
   const [messaging, setMessaging] = useState(null)
   const [notice, setNotice] = useState(null)
+  const [userId, setUserId] = useState(null)
+  const [changing, setChanging] = useState(null)
+
+  useEffect(() => {
+    let active = true
+    supabase.auth.getSession().then(({ data }) => { if (active) setUserId(data?.session?.user?.id || null) })
+    return () => { active = false }
+  }, [])
 
   // What the onboarding function can do for this user (Twilio, HR grants).
   useEffect(() => {
@@ -68,7 +77,7 @@ export default function HREmployees({ departments }) {
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase()
-    return state.rows.filter((row) => (!statusFilter || row.employment_status === statusFilter)
+    return state.rows.filter((row) => (!statusFilter || (statusFilter === 'current' ? row.employment_status !== 'Exited' : row.employment_status === statusFilter))
       && (!departmentFilter || row.department_id === departmentFilter)
       && (!term || `${row.full_name} ${row.employee_code} ${row.work_email} ${row.phone || ''} ${row.designation || ''}`.toLowerCase().includes(term)))
   }, [state.rows, search, statusFilter, departmentFilter])
@@ -78,6 +87,26 @@ export default function HREmployees({ departments }) {
   const pageRows = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize)
   const messagingAvailable = features.sms || features.whatsapp
   const hrCount = state.rows.filter((row) => ['hr_manager', 'hr_admin'].includes(state.roles[row.user_id])).length
+
+  async function changeStatus(row, status) {
+    const question = {
+      Suspended: `Put ${row.full_name} on hold? They cannot use the portal until you reactivate them.`,
+      Exited: `Remove ${row.full_name}? They lose access. Their attendance and leave history is kept.`,
+      Active: `Reactivate ${row.full_name}? They can sign in again.`,
+    }[status]
+    if (!window.confirm(question)) return
+    setNotice(null)
+    setChanging(row.id)
+    try {
+      const { error } = await supabase.from('employee_profiles').update({ employment_status: status }).eq('id', row.id)
+      if (error) setNotice({ tone: 'error', text: errorMessage(error) })
+      else saved({ Suspended: `${row.full_name} is on hold.`, Exited: `${row.full_name} was removed.`, Active: `${row.full_name} is active again.` }[status])
+    } catch (requestError) {
+      setNotice({ tone: 'error', text: errorMessage(requestError) })
+    } finally {
+      setChanging(null)
+    }
+  }
 
   function exportCsv() {
     downloadText(toCsv([
@@ -117,8 +146,9 @@ export default function HREmployees({ departments }) {
       <div className="att-toolbar">
         <input className="att-input" type="search" placeholder="Search name, code, email…" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1) }} aria-label="Search employees" />
         <select className="att-input" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1) }} aria-label="Filter by status">
+          <option value="current">Current (not removed)</option>
           <option value="">All statuses</option>
-          {statuses.map((status) => <option key={status}>{status}</option>)}
+          {statuses.map((status) => <option key={status} value={status}>{statusNames[status] || status}</option>)}
         </select>
         <select className="att-input" value={departmentFilter} onChange={(event) => { setDepartmentFilter(event.target.value); setPage(1) }} aria-label="Filter by department">
           <option value="">All departments</option>
@@ -134,6 +164,9 @@ export default function HREmployees({ departments }) {
               <tbody>
                 {pageRows.map((row) => {
                   const role = state.roles[row.user_id]
+                  // HR and staff accounts can only be held or removed by an administrator.
+                  const canChange = row.user_id !== userId && (features.canGrantHr || !role || role === 'employee')
+                  const blocked = row.employment_status === 'Suspended' || row.employment_status === 'Exited'
                   return (
                     <tr key={row.id}>
                       <td>
@@ -144,13 +177,22 @@ export default function HREmployees({ departments }) {
                       <td>{row.department?.name || '—'}</td>
                       <td>{row.designation || '—'}</td>
                       <td>{row.joining_date ? formatDay(row.joining_date) : '—'}</td>
-                      <td><span className={`att-chip att-chip--${statusTone[row.employment_status]}`}>{row.employment_status}</span></td>
+                      <td><span className={`att-chip att-chip--${statusTone[row.employment_status]}`}>{statusNames[row.employment_status] || row.employment_status}</span></td>
                       <td>
                         <div className="hr-actions">
                           {messagingAvailable && row.employment_status === 'Active' && (
                             <button type="button" className="att-btn att-btn--secondary att-btn--small" title={row.phone ? 'Send a sign-in reminder' : 'Add a mobile number first'} disabled={!e164.test(normalisePhone(row.phone))} onClick={() => { setNotice(null); setMessaging(row) }}>Message</button>
                           )}
                           <button type="button" className="att-btn att-btn--secondary att-btn--small" onClick={() => { setNotice(null); setEditing(row) }}>Edit</button>
+                          {canChange && blocked && (
+                            <button type="button" className="att-btn att-btn--primary att-btn--small" disabled={changing === row.id} onClick={() => changeStatus(row, 'Active')}>Reactivate</button>
+                          )}
+                          {canChange && !blocked && (
+                            <button type="button" className="att-btn att-btn--secondary att-btn--small" disabled={changing === row.id} onClick={() => changeStatus(row, 'Suspended')}>Hold</button>
+                          )}
+                          {canChange && row.employment_status !== 'Exited' && (
+                            <button type="button" className="att-btn att-btn--secondary att-btn--small hr-remove" disabled={changing === row.id} onClick={() => changeStatus(row, 'Exited')}>Remove</button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -414,7 +456,7 @@ function EditEmployeeModal({ employee, role, canGrantHr, departments, onClose, o
           <label>Joining date<input name="joining_date" type="date" defaultValue={employee.joining_date || ''} /></label>
           <label>Employment status
             <select name="employment_status" defaultValue={employee.employment_status}>
-              {statuses.map((status) => <option key={status}>{status}</option>)}
+              {statuses.map((status) => <option key={status} value={status}>{statusNames[status] || status}</option>)}
             </select>
           </label>
           {hrEditable && (
@@ -428,7 +470,7 @@ function EditEmployeeModal({ employee, role, canGrantHr, departments, onClose, o
           )}
         </div>
         {!hrEditable && roleLabels[role] && <Message tone="info">Access: {roleLabels[role]}. {canGrantHr ? 'Administrator roles are managed in the recruitment dashboard.' : 'Only an administrator can change HR access.'}</Message>}
-        <Message tone="info">Only “Active” employees can sign in to the employee portal. Records are never deleted.</Message>
+        <Message tone="info">“On hold” and “Removed” block all access. “On Leave” blocks the employee portal only. Records are never deleted.</Message>
         <Message tone="error">{error}</Message>
         <div className="att-form__actions">
           <button type="button" className="att-btn att-btn--secondary" onClick={onClose}>Cancel</button>

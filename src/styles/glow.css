@@ -1,7 +1,8 @@
 /* Glossy dashboards: light navy blue fading to white, with see-through cards
    and dark navy text. Remove this file's import in main.jsx to return to the
-   previous look. The `html:root` prefix lets these rules win over the others. */
-html:root .cd, html:root .emp-shell, html:root .emp-center, html:root .rms-shell.auth.auth--dashboard, html:root .rms-shell {
+   previous look. The `html:root` prefix lets these rules win over the others, and
+   the night theme (ThemeToggle.jsx) switches all of them off. */
+html:root:not([data-theme="night"]) .cd, html:root:not([data-theme="night"]) .emp-shell, html:root:not([data-theme="night"]) .emp-center, html:root:not([data-theme="night"]) .rms-shell.auth.auth--dashboard, html:root:not([data-theme="night"]) .rms-shell {
   --ink: #0c1f47;
   --ink-soft: #34486f;
   --edge: rgba(255,255,255,.85);
@@ -10,106 +11,109 @@ html:root .cd, html:root .emp-shell, html:root .emp-center, html:root .rms-shell
     linear-gradient(180deg, #7495d8 0%, #a6bdea 30%, #d6e2f8 62%, #fff 100%);
   color: var(--ink);
 }
-html:root .att-scope { --att-navy: #10295c; --att-text: #0c1f47; --att-muted: #40557d; --att-line: rgba(30,70,150,.14); --att-surface: rgba(255,255,255,.6); }
+html:root:not([data-theme="night"]) .att-scope { --att-navy: #10295c; --att-text: #0c1f47; --att-muted: #40557d; --att-line: rgba(30,70,150,.14); --att-surface: rgba(255,255,255,.6); }
 
 /* Glossy see-through cards: a bright sheen across the top half. */
-html:root .cd-card, html:root .cd-panel, html:root .cd-stats div, html:root .cd-info,
-html:root .att-card, html:root .att-stat, html:root .emp-denied, html:root .rms-card, html:root .rms-stat-card {
+html:root:not([data-theme="night"]) .cd-card, html:root:not([data-theme="night"]) .cd-panel, html:root:not([data-theme="night"]) .cd-stats div, html:root:not([data-theme="night"]) .cd-info,
+html:root:not([data-theme="night"]) .att-card, html:root:not([data-theme="night"]) .att-stat, html:root:not([data-theme="night"]) .emp-denied, html:root:not([data-theme="night"]) .rms-card, html:root:not([data-theme="night"]) .rms-stat-card {
   border: 1px solid var(--edge);
   border-radius: 20px;
   background: linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.5) 46%, rgba(236,243,255,.42) 47%, rgba(255,255,255,.62));
   box-shadow: 0 14px 34px rgba(30,62,130,.18), inset 0 1px 0 #fff, inset 0 -1px 0 rgba(255,255,255,.6);
 }
-html:root .cd-info { border-left: 4px solid #3b7bff; }
+html:root:not([data-theme="night"]) .cd-info { border-left: 4px solid #3b7bff; }
 @media (hover: hover) {
-  html:root .cd-card:hover, html:root .rms-stat-card:hover, html:root .att-stat:hover, html:root .cd-stats div:hover {
+  html:root:not([data-theme="night"]) .cd-card:hover, html:root:not([data-theme="night"]) .rms-stat-card:hover, html:root:not([data-theme="night"]) .att-stat:hover, html:root:not([data-theme="night"]) .cd-stats div:hover {
     box-shadow: 0 0 30px rgba(59,123,255,.4), 0 14px 34px rgba(30,62,130,.2), inset 0 1px 0 #fff;
   }
 }
 
 /* Text that sits straight on the background. */
-html:root .cd-breadcrumbs, html:root .cd-title, html:root .cd-hero__details h2, html:root .cd-main > .cd-empty,
-html:root .emp-heading h1, html:root .emp-section-title, html:root .rms-page-heading h1, html:root .rms-content > .rms-loading { color: var(--ink); }
-html:root .cd-hero__details p, html:root .emp-heading p, html:root .hr-date, html:root .emp-content > .att-loading, html:root .hr-workspace > .att-loading,
-html:root .rms-page-heading > div:first-child > p, html:root .rms-page-heading > div:first-child > span { color: #172f60; }
+html:root:not([data-theme="night"]) .cd-breadcrumbs, html:root:not([data-theme="night"]) .cd-title, html:root:not([data-theme="night"]) .cd-hero__details h2, html:root:not([data-theme="night"]) .cd-main > .cd-empty,
+html:root:not([data-theme="night"]) .emp-heading h1, html:root:not([data-theme="night"]) .emp-section-title, html:root:not([data-theme="night"]) .rms-page-heading h1, html:root:not([data-theme="night"]) .rms-content > .rms-loading { color: var(--ink); }
+html:root:not([data-theme="night"]) .cd-hero__details p, html:root:not([data-theme="night"]) .emp-heading p, html:root:not([data-theme="night"]) .hr-date, html:root:not([data-theme="night"]) .emp-content > .att-loading, html:root:not([data-theme="night"]) .hr-workspace > .att-loading,
+html:root:not([data-theme="night"]) .rms-page-heading > div:first-child > p, html:root:not([data-theme="night"]) .rms-page-heading > div:first-child > span { color: #172f60; }
 
 /* Sidebars and top bars in pale glass. */
-html:root .cd-sidebar, html:root .emp-sidebar, html:root .rms-sidebar, html:root .emp-topbar, html:root .rms-topbar, html:root .cd-mobilebar {
+html:root:not([data-theme="night"]) .cd-sidebar, html:root:not([data-theme="night"]) .emp-sidebar, html:root:not([data-theme="night"]) .rms-sidebar, html:root:not([data-theme="night"]) .emp-topbar, html:root:not([data-theme="night"]) .rms-topbar, html:root:not([data-theme="night"]) .cd-mobilebar {
   border-color: var(--edge);
   background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.34));
   color: var(--ink);
 }
-html:root .cd-sidebar, html:root .emp-sidebar, html:root .rms-sidebar { box-shadow: 8px 0 28px rgba(30,62,130,.12), inset -1px 0 0 rgba(255,255,255,.7); }
-html:root .cd-sidebar nav button, html:root .cd-sidebar__footer a, html:root .cd-sidebar__footer button, html:root .cd-sidebar__close, html:root .cd-sidebar strong,
-html:root .emp-shell .emp-brand, html:root .emp-shell .emp-nav__group a, html:root .emp-shell .emp-nav__group button, html:root .emp-sidebar__toggle,
-html:root .emp-topbar__user strong, html:root .rms-brand, html:root .rms-breadcrumb strong, html:root .rms-shell .rms-user-menu,
-html:root .rms-sidebar__account strong, html:root .rms-navigation__group button, html:root .cd-mobilebar button, html:root .cd-mobilebar strong { color: var(--ink); }
-html:root .emp-shell .emp-brand small, html:root .emp-shell .emp-nav__group > p, html:root .emp-shell .emp-nav__group a > span, html:root .emp-topbar__office,
-html:root .emp-topbar__user small, html:root .rms-brand small, html:root .rms-breadcrumb, html:root .rms-navigation__group > p, html:root .rms-sidebar__account small,
-html:root .cd-sidebar__footer small, html:root .rms-topbar__notification, html:root .rms-shell .rms-user-menu small { color: var(--ink-soft); }
-html:root .cd-sidebar__footer a, html:root .cd-sidebar__footer button, html:root .emp-sidebar__top, html:root .emp-sidebar__signout, html:root .emp-sidebar__toggle,
-html:root .rms-brand, html:root .rms-sidebar__account, html:root .rms-sidebar__search, html:root .rms-global-search, html:root .rms-topbar__notification { border-color: rgba(30,70,150,.18); }
-html:root .emp-sidebar__signout { color: #b03a2a; }
-html:root .rms-shell .rms-topbar .rms-global-search input, html:root .rms-shell .rms-sidebar__search input { color: var(--ink); }
-html:root .cd-sidebar nav button:hover, html:root .emp-shell .emp-nav__group a:hover, html:root .rms-navigation__group button:hover, html:root .emp-sidebar__signout:hover { background: rgba(255,255,255,.6); }
+html:root:not([data-theme="night"]) .cd-sidebar, html:root:not([data-theme="night"]) .emp-sidebar, html:root:not([data-theme="night"]) .rms-sidebar { box-shadow: 8px 0 28px rgba(30,62,130,.12), inset -1px 0 0 rgba(255,255,255,.7); }
+html:root:not([data-theme="night"]) .cd-sidebar nav button, html:root:not([data-theme="night"]) .cd-sidebar__footer a, html:root:not([data-theme="night"]) .cd-sidebar__footer button, html:root:not([data-theme="night"]) .cd-sidebar__close, html:root:not([data-theme="night"]) .cd-sidebar strong,
+html:root:not([data-theme="night"]) .emp-shell .emp-brand, html:root:not([data-theme="night"]) .emp-shell .emp-nav__group a, html:root:not([data-theme="night"]) .emp-shell .emp-nav__group button, html:root:not([data-theme="night"]) .emp-sidebar__toggle,
+html:root:not([data-theme="night"]) .emp-topbar__user strong, html:root:not([data-theme="night"]) .rms-brand, html:root:not([data-theme="night"]) .rms-breadcrumb strong, html:root:not([data-theme="night"]) .rms-shell .rms-user-menu,
+html:root:not([data-theme="night"]) .rms-sidebar__account strong, html:root:not([data-theme="night"]) .rms-navigation__group button, html:root:not([data-theme="night"]) .cd-mobilebar button, html:root:not([data-theme="night"]) .cd-mobilebar strong { color: var(--ink); }
+html:root:not([data-theme="night"]) .emp-shell .emp-brand small, html:root:not([data-theme="night"]) .emp-shell .emp-nav__group > p, html:root:not([data-theme="night"]) .emp-shell .emp-nav__group a > span, html:root:not([data-theme="night"]) .emp-topbar__office,
+html:root:not([data-theme="night"]) .emp-topbar__user small, html:root:not([data-theme="night"]) .rms-brand small, html:root:not([data-theme="night"]) .rms-breadcrumb, html:root:not([data-theme="night"]) .rms-navigation__group > p, html:root:not([data-theme="night"]) .rms-sidebar__account small,
+html:root:not([data-theme="night"]) .cd-sidebar__footer small, html:root:not([data-theme="night"]) .rms-topbar__notification, html:root:not([data-theme="night"]) .rms-shell .rms-user-menu small { color: var(--ink-soft); }
+html:root:not([data-theme="night"]) .cd-sidebar__footer a, html:root:not([data-theme="night"]) .cd-sidebar__footer button, html:root:not([data-theme="night"]) .emp-sidebar__top, html:root:not([data-theme="night"]) .emp-sidebar__signout, html:root:not([data-theme="night"]) .emp-sidebar__toggle,
+html:root:not([data-theme="night"]) .rms-brand, html:root:not([data-theme="night"]) .rms-sidebar__account, html:root:not([data-theme="night"]) .rms-sidebar__search, html:root:not([data-theme="night"]) .rms-global-search, html:root:not([data-theme="night"]) .rms-topbar__notification { border-color: rgba(30,70,150,.18); }
+html:root:not([data-theme="night"]) .emp-sidebar__signout { color: #b03a2a; }
+html:root:not([data-theme="night"]) .rms-shell .rms-topbar .rms-global-search input, html:root:not([data-theme="night"]) .rms-shell .rms-sidebar__search input { color: var(--ink); }
+html:root:not([data-theme="night"]) .cd-sidebar nav button:hover, html:root:not([data-theme="night"]) .emp-shell .emp-nav__group a:hover, html:root:not([data-theme="night"]) .rms-navigation__group button:hover, html:root:not([data-theme="night"]) .emp-sidebar__signout:hover { background: rgba(255,255,255,.6); }
 
 /* Glossy blue buttons and active items. */
-html:root .cd-sidebar nav button.is-active, html:root .emp-shell .emp-nav__group a.is-active, html:root .rms-shell .rms-navigation__group button.is-active,
-html:root .cd .cd-button:not(.is-plain), html:root .att-btn--primary, html:root .rms-button--primary, html:root .att-tabs .is-active, html:root .app-tabs__highlight {
+html:root:not([data-theme="night"]) .cd-sidebar nav button.is-active, html:root:not([data-theme="night"]) .emp-shell .emp-nav__group a.is-active, html:root:not([data-theme="night"]) .rms-shell .rms-navigation__group button.is-active,
+html:root:not([data-theme="night"]) .cd .cd-button:not(.is-plain), html:root:not([data-theme="night"]) .att-btn--primary, html:root:not([data-theme="night"]) .rms-button--primary, html:root:not([data-theme="night"]) .att-tabs .is-active, html:root:not([data-theme="night"]) .app-tabs__highlight {
   border-color: rgba(255,255,255,.6);
   background: linear-gradient(180deg, #6fa2ff, #3b72ec 46%, #2759d0 47%, #3a70e6);
   color: #fff;
   box-shadow: 0 8px 20px rgba(47,96,220,.42), inset 0 1px 0 rgba(255,255,255,.55);
 }
-html:root .emp-shell .emp-nav__group a.is-active > span { color: #fff; }
-html:root .att-tabs { background: rgba(255,255,255,.5); }
-html:root .att-card .att-tabs, html:root .att-scope .att-card .hr-tabs { background: #e3ebf7; }
-html:root .att-tabs a:not(.is-active), html:root .att-tabs button:not(.is-active) { color: #243a66; }
+html:root:not([data-theme="night"]) .emp-shell .emp-nav__group a.is-active > span { color: #fff; }
+html:root:not([data-theme="night"]) .att-tabs { background: rgba(255,255,255,.5); }
+html:root:not([data-theme="night"]) .att-card .att-tabs, html:root:not([data-theme="night"]) .att-scope .att-card .hr-tabs { background: #e3ebf7; }
+html:root:not([data-theme="night"]) .att-tabs a:not(.is-active), html:root:not([data-theme="night"]) .att-tabs button:not(.is-active) { color: #243a66; }
 
 /* Fields */
-html:root :is(.cd, .emp-shell, .rms-shell) input:not([type=checkbox], [type=radio], [type=file]), html:root :is(.cd, .emp-shell, .rms-shell) select, html:root :is(.cd, .emp-shell, .rms-shell) textarea {
+html:root:not([data-theme="night"]) :is(.cd, .emp-shell, .rms-shell) input:not([type=checkbox], [type=radio], [type=file]), html:root:not([data-theme="night"]) :is(.cd, .emp-shell, .rms-shell) select, html:root:not([data-theme="night"]) :is(.cd, .emp-shell, .rms-shell) textarea {
   background-color: rgba(255,255,255,.82);
 }
-html:root .rms-shell .rms-global-search input, html:root .rms-shell .rms-sidebar__search input { background-color: transparent; }
+html:root:not([data-theme="night"]) .rms-shell .rms-global-search input, html:root:not([data-theme="night"]) .rms-shell .rms-sidebar__search input { background-color: transparent; }
 
 /* Phone tab bars in glossy white. */
-@media (max-width: 900px) { html:root .emp-topbar { background: transparent; } }
+@media (max-width: 900px) { html:root:not([data-theme="night"]) .emp-topbar { background: transparent; } }
 @media (max-width: 860px) {
-  html:root .app-tabs, html:root .rms-shell .rms-navigation {
+  html:root:not([data-theme="night"]) .app-tabs, html:root:not([data-theme="night"]) .rms-shell .rms-navigation {
     border-color: #fff;
     background: linear-gradient(180deg, rgba(255,255,255,.82), rgba(234,242,255,.68));
     box-shadow: 0 16px 36px rgba(30,62,130,.28), inset 0 1px 0 #fff;
   }
-  html:root .app-tabs button:not(.is-active), html:root .rms-shell .rms-navigation__group button:not(.is-active) { color: #3a5080; }
-  html:root .app-tabs button.is-active { color: #fff; }
+  html:root:not([data-theme="night"]) .app-tabs button:not(.is-active), html:root:not([data-theme="night"]) .rms-shell .rms-navigation__group button:not(.is-active) { color: #3a5080; }
+  html:root:not([data-theme="night"]) .app-tabs button.is-active { color: #fff; }
 }
 @media (max-width: 600px) {
-  html:root .rms-shell .rms-topbar { background: none; }
-  html:root .rms-shell .rms-sidebar { background: transparent; box-shadow: none; }
-  html:root .att-table tbody tr, html:root .rms-table tbody tr { border-color: #dbe6f8; background: rgba(255,255,255,.72); }
+  html:root:not([data-theme="night"]) .rms-shell .rms-topbar { background: none; }
+  html:root:not([data-theme="night"]) .rms-shell .rms-sidebar { background: transparent; box-shadow: none; }
+  html:root:not([data-theme="night"]) .att-table tbody tr, html:root:not([data-theme="night"]) .rms-table tbody tr { border-color: #dbe6f8; background: rgba(255,255,255,.72); }
 }
 
 /* Pages fade in. */
-html:root :is(.cd-main, .emp-content, .rms-content) > * { animation: glow-fade .45s ease-out backwards; }
+html:root:not([data-theme="night"]) :is(.cd-main, .emp-content, .rms-content) > * { animation: glow-fade .45s ease-out backwards; }
 @keyframes glow-fade { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { html:root :is(.cd-main, .emp-content, .rms-content) > * { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html:root:not([data-theme="night"]) :is(.cd-main, .emp-content, .rms-content) > * { animation: none; } }
 
 /* Recruitment work tabs and summary were white for the old navy background. */
-html:root .rec-tabs { border-color: #fff; background: rgba(255,255,255,.5); }
-html:root .rec-tabs button:not(.is-active) { color: #243a66; }
-html:root .rec-tabs button.is-active { background: linear-gradient(180deg, #6fa2ff, #3b72ec 46%, #2759d0 47%, #3a70e6); color: #fff; }
-html:root .rec-toolbar > span, html:root .rec-toolbar strong { color: #172f60; }
+html:root:not([data-theme="night"]) .rec-tabs { border-color: #fff; background: rgba(255,255,255,.5); }
+html:root:not([data-theme="night"]) .rec-tabs button:not(.is-active) { color: #243a66; }
+html:root:not([data-theme="night"]) .rec-tabs button.is-active { background: linear-gradient(180deg, #6fa2ff, #3b72ec 46%, #2759d0 47%, #3a70e6); color: #fff; }
+html:root:not([data-theme="night"]) .rec-toolbar > span, html:root:not([data-theme="night"]) .rec-toolbar strong { color: #172f60; }
 /* Grey text was too faint on see-through cards. */
-html:root :is(.rms-shell) :is(.rms-card__heading p, .rms-stat-card p, .rms-stat-card > small, .rms-table th, .rms-table td, .rms-table td > small, .rms-page-heading > div:first-child > span) { color: #46587d; }
-html:root .rms-table td > strong { color: #0c1f47; }
-html:root :is(.cd, .emp-shell, .rms-shell) :is(small, .att-card__head p, .att-stat small) { color: #46587d; }
-html:root :is(.cd, .emp-shell, .rms-shell) .is-active small, html:root :is(.cd, .emp-shell, .rms-shell) .att-chip small { color: inherit; }
-html:root .rms-shell .rms-topbar .rms-global-search { background: rgba(255,255,255,.7); }
+html:root:not([data-theme="night"]) :is(.rms-shell) :is(.rms-card__heading p, .rms-stat-card p, .rms-stat-card > small, .rms-table th, .rms-table td, .rms-table td > small, .rms-page-heading > div:first-child > span) { color: #46587d; }
+html:root:not([data-theme="night"]) .rms-table td > strong { color: #0c1f47; }
+html:root:not([data-theme="night"]) :is(.cd, .emp-shell, .rms-shell) :is(small, .att-card__head p, .att-stat small) { color: #46587d; }
+html:root:not([data-theme="night"]) :is(.cd, .emp-shell, .rms-shell) .is-active small, html:root:not([data-theme="night"]) :is(.cd, .emp-shell, .rms-shell) .att-chip small { color: inherit; }
+html:root:not([data-theme="night"]) .rms-shell .rms-topbar .rms-global-search { background: rgba(255,255,255,.7); }
 
 /* The phone back arrow and Sign out were white. */
-html:root .cd .cd-mobilebar :is(a, button, span, strong, svg) { color: #0c1f47; }
-html:root .rms-shell .rms-topbar .rms-user-menu :is(a, button, span, strong) { color: #0c1f47; opacity: 1; }
+html:root:not([data-theme="night"]) .cd .cd-mobilebar :is(a, button, span, strong, svg) { color: #0c1f47; }
+html:root:not([data-theme="night"]) .rms-shell .rms-topbar .rms-user-menu :is(a, button, span, strong) { color: #0c1f47; opacity: 1; }
 @media (max-width: 600px) {
-  html:root .rms-shell .rms-topbar .rms-user-menu { border-color: rgba(30,70,150,.25); background: rgba(255,255,255,.7); opacity: 1; }
-  html:root .rms-shell .rms-topbar .rms-user-menu small { color: #0c1f47 !important; opacity: 1 !important; font-weight: 600; }
+  html:root:not([data-theme="night"]) .rms-shell .rms-topbar .rms-user-menu { border-color: rgba(30,70,150,.25); background: rgba(255,255,255,.7); opacity: 1; }
+  html:root:not([data-theme="night"]) .rms-shell .rms-topbar .rms-user-menu small { color: #0c1f47 !important; opacity: 1 !important; font-weight: 600; }
 }
+
+/* The space under the page, behind the floating bars, was dark. */
+html:root:not([data-theme="night"]) body:has(.cd-sidebar, .emp-shell, .rms-shell) { background: #fff; }

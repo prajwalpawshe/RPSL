@@ -1,3 +1,4 @@
+import { TabIcon } from '../BottomTabs.jsx'
 import { useState } from 'react'
 import { supabase } from '../../lib/supabase.js'
 import { errorMessage, formatDateTime, formatDuration, formatTime } from '../../lib/attendance.js'
@@ -41,7 +42,7 @@ export default function PunchCard({ today, timeZone, onChanged, compact = false 
 
   return (
     <article className={`att-stat emp-punch${compact ? ' emp-punch--compact' : ''}`}>
-      <p className="emp-punch__label"><span aria-hidden="true">◷</span> Daily punching</p>
+      <p className="emp-punch__label"><span aria-hidden="true"><TabIcon name="attendance" /></span> Daily punching</p>
       {loggedIn && <>
         <p className="emp-punch__time">Punch in at: <b>{formatDateTime(today.in_time, timeZone)}</b></p>
         <small>Working for {formatDuration(elapsed)}</small>

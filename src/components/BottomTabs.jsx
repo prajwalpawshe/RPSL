@@ -10,6 +10,16 @@ const icons = {
   fix: <path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.500zM14.500 6l3 3" />,
   people: <><circle cx="9" cy="8" r="3.500" /><path d="M2.500 20c.6-3.600 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 4.800a3.500 3.500 0 0 1 0 6.400M18.500 15c1.700.8 2.700 2.500 3 5" /></>,
   more: <path d="M5 7h14M5 12h14M5 17h14" />,
+  overview: <><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></>,
+  payroll: <><path d="M5 7h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11v3" /><path d="M20 11.5h-4a2 2 0 0 0 0 4h4" /></>,
+  announcements: <><path d="M4 10v4h3.5L17 19V5L7.5 10z" /><path d="M7.5 14 9 20h3M20 9.5v5" /></>,
+  holidays: <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></>,
+  settings: <><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2.2" /><circle cx="9" cy="17" r="2.2" /></>,
+  workspace: <><rect x="3.5" y="8" width="17" height="12" rx="2.5" /><path d="M9 8V5.500A1.500 1.500 0 0 1 10.500 4h3A1.500 1.500 0 0 1 15 5.500V8M3.500 13h17" /></>,
+}
+
+export function TabIcon({ name }) {
+  return <svg viewBox="0 0 24 24" aria-hidden="true">{icons[name]}</svg>
 }
 
 export default function BottomTabs({ label, tabs }) {

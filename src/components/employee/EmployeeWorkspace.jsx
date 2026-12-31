@@ -11,15 +11,15 @@ import MyLeave from './MyLeave.jsx'
 import MyProfile from './MyProfile.jsx'
 import MyCorrections from './MyCorrections.jsx'
 import NotificationBell from '../attendance/NotificationBell.jsx'
-import BottomTabs from '../BottomTabs.jsx'
+import BottomTabs, { TabIcon } from '../BottomTabs.jsx'
 import Accent from '../Accent.jsx'
 import { Logo } from '../icons.jsx'
 import { useBackClose } from '../../lib/history.js'
 
 const navigation = [
-  { group: 'Overview', items: [['employee/dashboard', 'Dashboard', '▦']] },
-  { group: 'Attendance', items: [['employee/attendance', 'My Attendance', '◷'], ['employee/leave', 'Leave', '✈'], ['employee/corrections', 'Corrections', '✎']] },
-  { group: 'Account', items: [['employee/profile', 'My Profile', '◉']] },
+  { group: 'Overview', items: [['employee/dashboard', 'Dashboard', 'overview']] },
+  { group: 'Attendance', items: [['employee/attendance', 'My Attendance', 'attendance'], ['employee/leave', 'Leave', 'leave'], ['employee/corrections', 'Corrections', 'fix']] },
+  { group: 'Account', items: [['employee/profile', 'My Profile', 'profile']] },
 ]
 
 const titles = {
@@ -60,7 +60,7 @@ export default function EmployeeWorkspace({ route, profile, employee, settings, 
   }, [approver, profile.id])
   const access = approver ? { recruitment: true, documents: true } : grant || {}
   const canWork = Boolean(access.recruitment || access.documents)
-  const groups = canWork ? [navigation[0], navigation[1], { group: 'Recruitment', items: [['employee/work', 'Recruitment work', '⚓']] }, navigation[2]] : navigation
+  const groups = canWork ? [navigation[0], navigation[1], { group: 'Recruitment', items: [['employee/work', 'Recruitment work', 'vacancies']] }, navigation[2]] : navigation
   const page = titles[route] && (route !== 'employee/work' || canWork) ? route : 'employee/dashboard'
   const name = employee.full_name || profile.full_name || profile.email
   const initials = name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()
@@ -80,7 +80,7 @@ export default function EmployeeWorkspace({ route, profile, employee, settings, 
               <p>{section.group}</p>
               {section.items.map(([path, label, icon]) => (
                 <a key={path} href={`#/${path}`} className={page === path ? 'is-active' : ''} aria-current={page === path ? 'page' : undefined}>
-                  <span aria-hidden="true">{icon}</span>{label}
+                  <span aria-hidden="true"><TabIcon name={icon} /></span>{label}
                 </a>
               ))}
             </div>
@@ -88,7 +88,7 @@ export default function EmployeeWorkspace({ route, profile, employee, settings, 
           {canManageEmployees(profile) && (
             <div className="emp-nav__group">
               <p>HR</p>
-              <a href="#/admin/hr"><span aria-hidden="true">⚑</span>HR workspace</a>
+              <a href="#/admin/hr"><span aria-hidden="true"><TabIcon name="workspace" /></span>HR workspace</a>
             </div>
           )}
         </nav>

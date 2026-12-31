@@ -1,0 +1,9 @@
+/* Shown only while a dashboard is on screen. */
+.theme-toggle { display: none; position: fixed; right: 18px; bottom: 18px; z-index: 60; align-items: center; justify-content: space-between; width: 64px; height: 34px; padding: 0 9px; border: 1px solid rgba(255,255,255,.55); border-radius: 999px; background: rgba(16,30,66,.82); color: #fff; font-size: 14px; line-height: 1; cursor: pointer; box-shadow: 0 8px 22px rgba(10,20,50,.35); }
+body:has(.cd-sidebar, .emp-shell, .rms-shell) .theme-toggle { display: flex; }
+.theme-toggle i { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.92); mix-blend-mode: difference; transition: transform .25s ease; }
+.theme-toggle[aria-checked='true'] i { transform: translateX(30px); }
+.theme-toggle:focus-visible { outline: 3px solid #6fa2ff; outline-offset: 2px; }
+@media (max-width: 860px) { .theme-toggle { right: auto; left: 14px; bottom: calc(96px + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { .theme-toggle i { transition: none; } }
+.theme-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

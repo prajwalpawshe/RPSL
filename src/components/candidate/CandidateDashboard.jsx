@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ArrowRight, Close, Logo, Menu } from '../icons.jsx'
 import { supabase } from '../../lib/supabase.js'
-import BottomTabs from '../BottomTabs.jsx'
+import BottomTabs, { TabIcon } from '../BottomTabs.jsx'
 import PhoneVerify from './PhoneVerify.jsx'
 import { toE164, verifiedPhoneOf } from '../../lib/phone.js'
 import './CandidateDashboard.css'
@@ -358,7 +358,7 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
         <strong className="cd-sidebar__name">{name}</strong>
         <nav aria-label="Candidate sections">
           {SECTIONS.map(([key, label]) => (
-            <button type="button" key={key} className={section === key ? 'is-active' : ''} aria-current={section === key ? 'page' : undefined} onClick={() => open(key)}>{label}</button>
+            <button type="button" key={key} className={section === key ? 'is-active' : ''} aria-current={section === key ? 'page' : undefined} onClick={() => open(key)}><TabIcon name={key} />{label}</button>
           ))}
         </nav>
         <div className="cd-sidebar__footer">

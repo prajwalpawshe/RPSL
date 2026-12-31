@@ -5,13 +5,13 @@ import { errorMessage } from '../lib/attendance.js'
 import { Loading } from './attendance/AttendanceUI.jsx'
 import HRWorkspace, { HR_SECTIONS } from './hr/HRWorkspace.jsx'
 import NotificationBell from './attendance/NotificationBell.jsx'
-import BottomTabs from './BottomTabs.jsx'
+import BottomTabs, { TabIcon } from './BottomTabs.jsx'
 import './EmployeePortal.css'
 import Accent from './Accent.jsx'
 import { Logo } from './icons.jsx'
 import { useBackClose } from '../lib/history.js'
 
-const icons = { overview: '▦', employees: '◉', attendance: '◷', leaves: '✈', corrections: '✎', announcements: '✉', payroll: '₹', holidays: '☀', settings: '⚙' }
+const icons = { overview: 'overview', employees: 'people', attendance: 'attendance', leaves: 'leave', corrections: 'fix', announcements: 'announcements', payroll: 'payroll', holidays: 'holidays', settings: 'settings' }
 
 // #/admin/hr is the overview; every other section is #/admin/<key>.
 // #/admin/reports is the old name for payroll.
@@ -116,14 +116,14 @@ export default function EmployeeAdminPortal({ route }) {
             <p>HR</p>
             {HR_SECTIONS.map(([key, label]) => (
               <a key={key} href={hrHref(key)} className={section === key ? 'is-active' : ''} aria-current={section === key ? 'page' : undefined}>
-                <span aria-hidden="true">{icons[key]}</span>{label}
+                <span aria-hidden="true"><TabIcon name={icons[key]} /></span>{label}
               </a>
             ))}
           </div>
           <div className="emp-nav__group">
             <p>Switch</p>
-            {isActiveEmployee(profile, employee) && <a href="#/employee/dashboard"><span aria-hidden="true">◷</span>My attendance</a>}
-            {RECRUITMENT_STAFF_ROLES.includes(profile.role) && <a href="#/login"><span aria-hidden="true">⚓</span>Recruitment dashboard</a>}
+            {isActiveEmployee(profile, employee) && <a href="#/employee/dashboard"><span aria-hidden="true"><TabIcon name="attendance" /></span>My attendance</a>}
+            {RECRUITMENT_STAFF_ROLES.includes(profile.role) && <a href="#/login"><span aria-hidden="true"><TabIcon name="vacancies" /></span>Recruitment dashboard</a>}
           </div>
         </nav>
         <button type="button" className="emp-sidebar__signout" onClick={signOut}>Sign out</button>
