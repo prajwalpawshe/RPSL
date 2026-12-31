@@ -90,12 +90,12 @@ body:has(.vacancy-board) .nav:not([class*="scrolled"]):not([class*="open"]) .nav
 @media (min-width: 861px) {
   html .rms-content, html .rms-topbar, html .rms-sidebar > *,
   html .emp-content, html .emp-topbar, html .emp-sidebar > *,
-  html .cd-main, html .cd-sidebar > * { zoom: 1.15; }
+  html .cd-main, html .cd-sidebar > * { zoom: 1.05; }
 }
 @media (min-width: 1200px) {
   html .rms-content, html .rms-topbar, html .rms-sidebar > *,
   html .emp-content, html .emp-topbar, html .emp-sidebar > *,
-  html .cd-main, html .cd-sidebar > * { zoom: 1.25; }
+  html .cd-main, html .cd-sidebar > * { zoom: 1.1; }
 }
 
 /* No empty strip between the Recruitment menu and the page. */
