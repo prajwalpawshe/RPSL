@@ -3,6 +3,7 @@ import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import InstallPrompt from './components/InstallPrompt.jsx'
+import ShipLoader from './components/loader/ShipLoader.jsx'
 import DemoBar from './components/DemoAccess.jsx'
 
 // Portals load on demand so the public site stays fast for visitors.
@@ -13,7 +14,7 @@ const VacancyBoard = lazy(() => import('./components/VacancyBoard.jsx'))
 const RPSLChatbot = lazy(() => import('./components/RPSLChatbot.jsx'))
 
 function PageLoading() {
-  return <div className="app-loading" role="status" aria-live="polite"><span aria-hidden="true" />Loading…</div>
+  return <ShipLoader full />
 }
 
 const validPages = ['home', 'services', 'vacancies', 'network', 'about', 'fleet', 'login']
@@ -32,8 +33,11 @@ function getPage() {
   // Email confirmation links come back with the result in the hash.
   if (hash.includes('type=signup') || hash.includes('error_code=')) return 'login'
   const route = window.location.hash.replace(/^#\/?/, '').toLowerCase()
+  if (route.startsWith('employee/work/')) return 'employee/work'
   if (route.startsWith('employee/')) return employeePages.includes(route) ? route : 'employee/login'
   if (hrAdminPages.includes(route)) return route
+  // Dashboard sections, such as #/login/vacancies.
+  if (route.startsWith('login/')) return 'login'
   return validPages.includes(route) ? route : 'home'
 }
 

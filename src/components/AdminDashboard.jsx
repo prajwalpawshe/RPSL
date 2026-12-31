@@ -7,6 +7,8 @@ import SeafarerInfo from './seafarer/SeafarerInfo.jsx'
 import { RANKS, SEAFARER_DOCUMENTS, VESSEL_TYPES, seafarerEnabled } from '../lib/seafarer.js'
 import './AdminDashboard.css'
 import Accent from './Accent.jsx'
+import ShipLoader from './loader/ShipLoader.jsx'
+import { useBackClose, useHashSection } from '../lib/history.js'
 import { Logo } from './icons.jsx'
 
 const stages = ['New Application', 'Under Review', 'Documents Pending', 'Documents Verified', 'Shortlisted', 'Interview Scheduled', 'Selected', 'Rejected', 'On Hold']
@@ -103,8 +105,10 @@ function greeting() {
   return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
 }
 
+const SECTION_NAMES = [...sidebarItems, ...hrItems].map((item) => item.label)
+
 export default function AdminDashboard({ user, role = null, previewMode = false, onLogout, authError = '' }) {
-  const [section, setSection] = useState('Dashboard')
+  const [section, setSection] = useHashSection(SECTION_NAMES, 'login')
   const [candidates, setCandidates] = useState(previewMode ? demoCandidates.map(normalizeCandidate) : [])
   const [vacancies, setVacancies] = useState(previewMode ? demoVacancies : [])
   const [search, setSearch] = useState('')
@@ -121,6 +125,10 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
   const [approvalOn, setApprovalOn] = useState(previewMode)
   const [permissions, setPermissions] = useState([])
   const approver = previewMode || APPROVER_ROLES.includes(role)
+
+  useBackClose(Boolean(selected), () => setSelected(null))
+  useBackClose(showVacancyForm, () => setShowVacancyForm(false))
+  useBackClose(showUploadForm, () => setShowUploadForm(false))
 
   const loadData = useCallback(async () => {
     if (previewMode || !supabase) {
@@ -555,7 +563,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
           </div>
 
           {error && <div className="rms-alert" role="alert">{error}<button type="button" onClick={refreshData}>Retry</button></div>}
-          {loading && <div className="rms-loading" role="status">Loading recruitment data…</div>}
+          {loading && <ShipLoader label="Loading recruitment data…" />}
 
           {section === 'Dashboard' && !loading && (
             <>
@@ -806,7 +814,7 @@ function ModuleView({ section, previewMode, rows, error, loading, onOpenFile, on
       {error && <div className="rms-alert" role="alert">{error}</div>}
       <div className="rms-card__heading"><div><h2>{section}</h2><p>{rows.length} private file records · Access is restricted by role and row-level security</p></div><button className="rms-button rms-button--primary" type="button" onClick={onUpload}>＋ Upload file</button></div>
       {previewMode && <div className="rms-module__notice">Sample preview has no real CVs, identity documents, or candidate photos. Connect Supabase to use secure file storage.</div>}
-      {loading ? <div className="rms-loading">Loading private file records…</div> : rows.length === 0 ? <EmptyState title="No files uploaded" message="Candidate files will appear here after they are securely submitted." /> : photoGallery
+      {loading ? <ShipLoader label="Loading private file records…" /> : rows.length === 0 ? <EmptyState title="No files uploaded" message="Candidate files will appear here after they are securely submitted." /> : photoGallery
         ? <div className="rms-photo-grid">{rows.map((row) => <article key={row.id}><div className="rms-photo-grid__placeholder"><Icon name="image" /></div><strong>{row.candidate?.full_name || 'Candidate'}</strong><small>{row.candidate?.candidate_code || 'ID unavailable'}</small><button className="rms-link-button" type="button" onClick={() => onOpenFile(row)}>Open private photo →</button></article>)}</div>
         : <div className="rms-table-wrap"><table className="rms-table"><thead><tr><th>Candidate</th><th>{section === 'CV Management' ? 'CV file' : 'Document'}</th><th>Uploaded</th>{section !== 'CV Management' && <th>Verification</th>}<th>Actions</th></tr></thead><tbody>
           {rows.map((row) => <tr key={row.id}>

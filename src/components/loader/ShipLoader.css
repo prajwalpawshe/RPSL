@@ -1,0 +1,9 @@
+.ship-loader { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 28px 16px; box-sizing: border-box; font-size: 14px; font-weight: 600; text-align: center; }
+.ship-loader.is-full { min-height: var(--app-height, 100vh); background: #092734; color: #d8e8ee; }
+.ship-loader svg { width: 132px; height: auto; overflow: hidden; }
+.ship-loader__ship { transform-origin: 60px 50px; animation: ship-bob 2.2s ease-in-out infinite; }
+.ship-loader__wave { fill: none; stroke: #4ea8c9; stroke-width: 3; stroke-linecap: round; animation: ship-sea 1.6s linear infinite; }
+.ship-loader__wave.is-far { stroke-width: 2; opacity: .5; animation-duration: 2.4s; animation-direction: reverse; }
+@keyframes ship-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-3px) rotate(2deg); } }
+@keyframes ship-sea { to { transform: translateX(60px); } }
+@media (prefers-reduced-motion: reduce) { .ship-loader__ship, .ship-loader__wave { animation: none; } }

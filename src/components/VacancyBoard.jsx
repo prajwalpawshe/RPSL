@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import './VacancyBoard.css'
+import ShipLoader from './loader/ShipLoader.jsx'
 import VacancyFilters from './seafarer/VacancyFilters.jsx'
 import { filterVacancies, selectVacancies } from '../lib/seafarer.js'
 
@@ -62,7 +63,7 @@ export default function VacancyBoard({ limit }) {
             : <a className="vacancy-board__all" href="#/services">Back to current vacancies <span aria-hidden="true">→</span></a>}
         </header>
 
-        {loading && <p className="vacancy-board__message" role="status">Loading open vacancies…</p>}
+        {loading && <ShipLoader label="Loading open vacancies…" />}
         {error && <p className="vacancy-board__message is-error" role="alert">{error}</p>}
         {!loading && !error && vacancies.length === 0 && (
           <p className="vacancy-board__message">There are no open vacancies right now. Please check back soon.</p>

@@ -1,5 +1,6 @@
 import { buildCalendarGrid, formatDay, statusTone } from '../../lib/attendance.js'
 import './attendance.css'
+import ShipLoader from '../loader/ShipLoader.jsx'
 
 const legend = ['Present', 'Late', 'Half Day', 'Leave', 'Absent', 'Weekly Off', 'Holiday', 'Logged In', 'Missing Punch Out']
 const weekdays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
@@ -39,7 +40,7 @@ export function EmptyState({ title, children }) {
 }
 
 export function Loading({ children = 'Loading…' }) {
-  return <p className="att-loading" role="status">{children}</p>
+  return <ShipLoader label={children} />
 }
 
 export function AttendanceCalendar({ month, days, today, selectedDate, onSelect, onMonthChange, loading }) {

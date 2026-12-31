@@ -14,6 +14,7 @@ import NotificationBell from '../attendance/NotificationBell.jsx'
 import BottomTabs from '../BottomTabs.jsx'
 import Accent from '../Accent.jsx'
 import { Logo } from '../icons.jsx'
+import { useBackClose } from '../../lib/history.js'
 
 const navigation = [
   { group: 'Overview', items: [['employee/dashboard', 'Dashboard', '▦']] },
@@ -41,6 +42,7 @@ const descriptions = {
 export default function EmployeeWorkspace({ route, profile, employee, settings, onSignOut }) {
   const [version, setVersion] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
+  useBackClose(menuOpen, () => setMenuOpen(false))
   const timeZone = settings?.timezone || DEFAULT_TIMEZONE
   useNow(60000) // keeps "today" correct across midnight
   const today = todayInZone(timeZone)

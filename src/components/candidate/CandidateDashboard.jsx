@@ -6,6 +6,8 @@ import PhoneVerify from './PhoneVerify.jsx'
 import { toE164, verifiedPhoneOf } from '../../lib/phone.js'
 import './CandidateDashboard.css'
 import Accent from '../Accent.jsx'
+import ShipLoader from '../loader/ShipLoader.jsx'
+import { useBackClose, useHashSection } from '../../lib/history.js'
 import SeafarerForm from '../seafarer/SeafarerForm.jsx'
 import LiveSelfie from '../seafarer/LiveSelfie.jsx'
 import ProgressTracker from '../seafarer/ProgressTracker.jsx'
@@ -24,6 +26,8 @@ const SECTIONS = [
   ['applications', 'My applications'],
   ['documents', 'My documents'],
 ]
+
+const SECTION_KEYS = SECTIONS.map(([key]) => key)
 
 const UPLOADS = {
   photo: { table: 'candidate_photos', folder: 'photos', types: IMAGE_TYPES, maxMb: 10 },
@@ -76,12 +80,21 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
   const [seafarer, setSeafarer] = useState(false)
   const [files, setFiles] = useState({ documents: [], cv: null, photo: null })
   const [photoUrl, setPhotoUrl] = useState('')
-  const [section, setSection] = useState('home')
+  const [section, setSection] = useHashSection(SECTION_KEYS, 'login')
+  const [shownSection, setShownSection] = useState(section)
   const [menuOpen, setMenuOpen] = useState(false)
+  useBackClose(menuOpen, () => setMenuOpen(false))
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+
+  // Old messages do not follow to another section, including by the Back button.
+  if (shownSection !== section) {
+    setShownSection(section)
+    setError('')
+    setNotice('')
+  }
 
   const loadApplications = useCallback(async () => {
     const { data, error: loadError } = await supabase.rpc('get_my_applications')
@@ -154,8 +167,6 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
   function open(next) {
     setSection(next)
     setMenuOpen(false)
-    setError('')
-    setNotice('')
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
@@ -367,7 +378,7 @@ export default function CandidateDashboard({ user, onLogout, authError }) {
         {(authError || error) && <p className="cd-message is-error" role="alert">{authError || error}</p>}
         {notice && <p className="cd-message" role="status">{notice}</p>}
 
-        {loading && <p className="cd-empty" role="status">Loading your secure dashboard…</p>}
+        {loading && <ShipLoader label="Loading your secure dashboard…" />}
         {!loading && !candidate && <button type="button" className="cd-button" onClick={onLogout}>Sign out</button>}
 
         {!loading && candidate && <>

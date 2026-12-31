@@ -9,6 +9,7 @@ import BottomTabs from './BottomTabs.jsx'
 import './EmployeePortal.css'
 import Accent from './Accent.jsx'
 import { Logo } from './icons.jsx'
+import { useBackClose } from '../lib/history.js'
 
 const icons = { overview: '▦', employees: '◉', attendance: '◷', leaves: '✈', corrections: '✎', announcements: '✉', payroll: '₹', holidays: '☀', settings: '⚙' }
 
@@ -29,6 +30,7 @@ function hrHref(section) {
 export default function EmployeeAdminPortal({ route }) {
   const [state, setState] = useState({ status: isSupabaseConfigured ? 'loading' : 'unconfigured' })
   const [menuOpen, setMenuOpen] = useState(false)
+  useBackClose(menuOpen, () => setMenuOpen(false))
   const section = sectionFromRoute(route)
 
   useEffect(() => {

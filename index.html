@@ -36,7 +36,17 @@
         <p>Please enable JavaScript to browse vacancies and use the RPSL portals.</p>
       </div>
     </noscript>
-    <div id="root"></div>
+    <div id="root">
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:100vh;background:#092734;color:#d8e8ee;font:600 14px system-ui,sans-serif">
+        <style>@keyframes boot-bob{50%{transform:translateY(-4px)}}</style>
+        <svg viewBox="0 0 120 70" width="132" aria-hidden="true" style="animation:boot-bob 2s ease-in-out infinite">
+          <path d="M34 27h13v11H34z" fill="#2f74d0"/><path d="M49 27h13v11H49z" fill="#4ea8c9"/><path d="M41 16h13v10H41z" fill="#e9b44c"/>
+          <path d="M72 38V20h13v18z" fill="#d8e8ee"/><path d="M18 38h86l-9 15a6 6 0 0 1-5 3H34a6 6 0 0 1-5-3z" fill="#f26a21"/>
+          <path d="M0 62q15-7 30 0t30 0t30 0t30 0" fill="none" stroke="#4ea8c9" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        Loading…
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

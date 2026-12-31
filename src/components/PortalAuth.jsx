@@ -301,6 +301,9 @@ export default function PortalAuth() {
     if (role === 'admin') {
       setRole('candidate')
       window.location.hash = '#/employee/login'
+    } else {
+      // The next person starts on the first screen, not the last section used.
+      window.location.hash = '#/login'
     }
   }
 

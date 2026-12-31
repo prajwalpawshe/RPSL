@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase.js'
 import { APPROVAL_LABELS, vacancyState } from '../../lib/vacancyApproval.js'
 import './Recruitment.css'
+import ShipLoader from '../loader/ShipLoader.jsx'
+import { useBackClose, useHashSection } from '../../lib/history.js'
 import SeafarerInfo from '../seafarer/SeafarerInfo.jsx'
 import { RANKS, VESSEL_TYPES, expiryState, seafarerEnabled } from '../../lib/seafarer.js'
 
@@ -164,9 +166,10 @@ function DocumentCard({ record, busy, onDecide, report }) {
 
 export default function Recruitment({ profile, access }) {
   const tabs = [...(access.recruitment ? [['vacancies', 'Vacancies'], ['candidates', 'Candidates']] : []), ...(access.documents ? [['documents', 'Documents']] : [])]
-  const [tab, setTab] = useState(tabs[0]?.[0])
+  const [tab, setTab] = useHashSection(tabs.map(([key]) => key), 'employee/work')
   const [data, setData] = useState(null)
   const [editing, setEditing] = useState(null)
+  useBackClose(Boolean(editing), () => setEditing(null))
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
@@ -215,7 +218,7 @@ export default function Recruitment({ profile, access }) {
     if (await save(request, values.approval_status === 'pending_approval' ? 'Sent to Main Admin for approval.' : 'Draft saved.')) setEditing(null)
   }
 
-  if (!data) return <div className="att-card">Loading recruitment work…</div>
+  if (!data) return <ShipLoader label="Loading recruitment work…" />
 
   const waiting = data.vacancies.filter((vacancy) => vacancy.approval_status === 'pending_approval').length
   const returned = data.vacancies.filter((vacancy) => ['changes_requested', 'rejected'].includes(vacancy.approval_status)).length
