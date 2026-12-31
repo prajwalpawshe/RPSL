@@ -1,3 +1,4 @@
+import { BadgeCheck, Bell, BriefcaseBusiness, CalendarDays, ChartColumn, ClipboardList, Clock, FileText, FolderOpen, Image, LayoutDashboard, Megaphone, PencilLine, Search, Settings, ShieldCheck, TreePalm, UsersRound, Wallet } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { HR_ROLES } from '../lib/employeeAccess.js'
@@ -47,27 +48,34 @@ const sidebarItems = [
 
 // HR group: employees, attendance and payroll. Shown to HR/admin roles only;
 // the database enforces the same rule. Also available standalone at #/admin/hr.
-const hrIcons = { overview: 'grid', employees: 'users', attendance: 'clock', leaves: 'clipboard', corrections: 'file', announcements: 'bell', payroll: 'chart', holidays: 'check', settings: 'settings' }
+const hrIcons = { overview: 'grid', employees: 'users', attendance: 'clock', leaves: 'leave', corrections: 'fix', announcements: 'announcements', payroll: 'payroll', holidays: 'holidays', settings: 'settings' }
 const hrItems = HR_SECTIONS.map(([key, label]) => ({ label: key === 'overview' ? 'HR Overview' : label, icon: hrIcons[key], group: 'HR', hrKey: key }))
 
-const iconPaths = {
-  grid: <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></>,
-  users: <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>,
-  briefcase: <><rect x="3" y="7" width="18" height="14" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18" /></>,
-  clipboard: <><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4.5h6a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1ZM9 11h6M9 15h6" /></>,
-  file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h8" /></>,
-  folder: <><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M3 9h18" /></>,
-  image: <><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></>,
-  check: <><circle cx="12" cy="12" r="9" /><path d="m8 12 2.5 2.5L16 9" /></>,
-  chart: <><path d="M3 3v18h18M8 15l4-4 3 3 6-7" /></>,
-  shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z" /><path d="m9 12 2 2 4-4" /></>,
-  bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></>,
-  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
-  settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z" /></>,
+const lineIcons = {
+  grid: LayoutDashboard,
+  search: Search,
+  users: UsersRound,
+  briefcase: BriefcaseBusiness,
+  clipboard: ClipboardList,
+  file: FileText,
+  folder: FolderOpen,
+  image: Image,
+  check: BadgeCheck,
+  chart: ChartColumn,
+  shield: ShieldCheck,
+  bell: Bell,
+  clock: Clock,
+  settings: Settings,
+  leave: CalendarDays,
+  fix: PencilLine,
+  announcements: Megaphone,
+  payroll: Wallet,
+  holidays: TreePalm,
 }
 
 function Icon({ name }) {
-  return <svg className="rms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{iconPaths[name] || iconPaths.grid}</svg>
+  const Glyph = lineIcons[name] || LayoutDashboard
+  return <Glyph className="rms-icon" strokeWidth={1.7} aria-hidden="true" />
 }
 
 function formatDate(value) {
@@ -524,7 +532,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
           <span className="rms-brand__mark"><Logo /></span>
           <span><strong>RPSL COMPANY</strong><small>Recruitment Management</small></span>
         </a>
-        <div className="rms-sidebar__search"><Icon name="grid" /><input value={search} onChange={(event) => { setSearch(event.target.value); setSection('Candidate Management') }} placeholder="Search candidates" aria-label="Search candidates" /></div>
+        <div className="rms-sidebar__search"><Icon name="search" /><input value={search} onChange={(event) => { setSearch(event.target.value); setSection('Candidate Management') }} placeholder="Search candidates" aria-label="Search candidates" /></div>
         <nav className="rms-navigation" aria-label="Admin navigation">
           {navGroups.map((group) => (
             <div className="rms-navigation__group" key={group}>
@@ -548,7 +556,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
         <header className="rms-topbar">
           <div className="rms-breadcrumb"><span>Workspace</span><b>/</b><strong>{section}</strong></div>
           <div className="rms-topbar__actions">
-            <label className="rms-global-search"><Icon name="grid" /><input value={search} onChange={(event) => { setSearch(event.target.value); setSection('Candidate Management') }} placeholder="Search candidates, applications..." /></label>
+            <label className="rms-global-search"><Icon name="search" /><input value={search} onChange={(event) => { setSearch(event.target.value); setSection('Candidate Management') }} placeholder="Search candidates, applications..." /></label>
             <button type="button" className="rms-topbar__notification" aria-label="Notifications" onClick={() => setSection('Notifications')}><Icon name="bell" /><i /></button>
             <button type="button" className="rms-user-menu" onClick={onLogout} aria-label={`Sign out ${user?.email || 'admin'}`}><span>{(user?.email || 'AD').slice(0, 2).toUpperCase()}</span><strong>{user?.user_metadata?.full_name || 'Admin'}</strong><small>Sign out</small></button>
           </div>
@@ -604,7 +612,7 @@ export default function AdminDashboard({ user, role = null, previewMode = false,
             <section className="rms-card rms-table-card">
               <div className="rms-card__heading"><div><h2>{section === 'Applications' ? 'Application pipeline' : 'All candidates'}</h2><p>{filteredCandidates.length} records · Select a candidate to review their profile</p></div><div className="rms-table-actions"><button className="rms-button rms-button--secondary" type="button" onClick={() => downloadCsv(filteredCandidates, 'rpsl-candidates.csv')}>Export CSV</button></div></div>
               <div className="rms-filters">
-                <label className="rms-global-search"><Icon name="grid" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name, ID, email or mobile" /></label>
+                <label className="rms-global-search"><Icon name="search" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name, ID, email or mobile" /></label>
                 <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by application stage">
                   <option>All stages</option>{stages.map((stage) => <option key={stage}>{stage}</option>)}
                 </select>

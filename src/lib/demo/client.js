@@ -184,6 +184,11 @@ export function createDemoClient(role) {
     flag_missing_punch_outs: () => ok(),
     punch_in: () => {
       const time = now()
+      const day = dayFor(ADMIN_EMPLOYEE, today)
+      if (day?.out_time && minutesBetween(day.out_time, time) < 20) {
+        punches.set(`${ADMIN_EMPLOYEE}|${today}`, { day_status: 'Logged In', in_time: day.in_time })
+        return ok({ punch_in: day.in_time, status: 'Logged In' })
+      }
       punches.set(`${ADMIN_EMPLOYEE}|${today}`, { day_status: 'Logged In', in_time: time })
       return ok({ punch_in: time, status: 'Logged In' })
     },

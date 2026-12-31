@@ -1,3 +1,4 @@
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import './SidebarDock.css'
 
@@ -58,7 +59,7 @@ export default function SidebarDock() {
   return (
     <>
       <button type="button" className="dock-toggle" aria-pressed={mini} aria-label={mini ? 'Open the menu' : 'Shrink the menu'} title={mini ? 'Open the menu' : 'Shrink the menu'} onClick={() => { setMini((value) => !value); setHover(null) }}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg>
+        {mini ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
       </button>
       {hover && mini && <span className="dock-tip" aria-hidden="true" style={{ top: hover.top, left: hover.left }}>{hover.label}</span>}
     </>

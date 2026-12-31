@@ -150,3 +150,22 @@ html:root[data-theme="night"] body :is(.cd, .emp-shell, .rms-shell) h1 .accent {
 html:root body :is(.rms-global-search, .rms-sidebar__search, .rms-search) { border-radius: 999px; }
 html:root body :is(.cd, .emp-shell, .rms-shell) input:is([type="search"], .att-input[type="search"]) { border-radius: 999px; padding-inline: 16px; }
 .emp-punch__label svg { width: 17px; height: 17px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The shrink control sits inside the menu as a quiet icon, not a bubble on its edge. */
+@media (min-width: 1101px) {
+  html:root body:has(.cd-sidebar, .emp-sidebar, .rms-sidebar) .dock-toggle {
+    top: 24px; left: calc(var(--dock-w) - 46px); width: 34px; height: 34px; border: 0; border-radius: 11px; background: transparent; box-shadow: none; color: #5a6f9c;
+    transition: left .3s ease, top .3s ease, background-color .2s ease, color .2s ease;
+  }
+  html:root body:has(.cd-sidebar, .emp-sidebar, .rms-sidebar) .dock-toggle:is(:hover, :focus-visible) { background: rgba(90,130,230,.16); color: #173a86; }
+  html:root[data-theme="night"] body:has(.cd-sidebar, .emp-sidebar, .rms-sidebar) .dock-toggle { color: #9db4e4; }
+  html:root[data-theme="night"] body:has(.cd-sidebar, .emp-sidebar, .rms-sidebar) .dock-toggle:is(:hover, :focus-visible) { background: rgba(140,175,255,.18); color: #fff; }
+  .dock-toggle svg { width: 20px; height: 20px; stroke-width: 1.8; }
+  .dock-toggle[aria-pressed="true"] svg { transform: none; }
+
+  /* Slim bar: the icon moves under the logo, and the menu makes room for it. */
+  html:root[data-sidebar="mini"] body:has(.cd-sidebar, .emp-sidebar, .rms-sidebar) .dock-toggle { top: 70px; left: calc((var(--dock-w) - 34px) / 2); }
+  html:root[data-sidebar="mini"] body :is(.emp-sidebar__top, .rms-brand) { padding-bottom: 46px; }
+  html:root[data-sidebar="mini"] body .cd-sidebar__avatar { margin-bottom: 46px; }
+  html:root[data-sidebar="mini"] body .cd-sidebar nav { margin-top: 6px; }
+}

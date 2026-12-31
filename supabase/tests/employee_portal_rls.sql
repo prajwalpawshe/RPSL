@@ -138,6 +138,19 @@ exception when others then
   if sqlerrm not like '%No active attendance session%' then raise exception 'FAIL: invalid punch-out: %', sqlerrm; end if;
 end $$;
 
+-- Punched out by mistake: punching in again within 20 minutes continues the day.
+do $$ begin
+  if (public.punch_in()).punch_out is not null then raise exception 'FAIL: resume did not reopen the session'; end if;
+end $$;
+select public.punch_out();
+
+-- After 20 minutes the day is closed.
+reset role;
+update public.attendance_records set punch_out = punch_out - interval '21 minutes', punch_in = punch_in - interval '21 minutes'
+where attendance_date = public.office_today()
+  and employee_id in (select id from public.employee_profiles where user_id = '00000000-0000-0000-0000-0000000000a1');
+set local role authenticated;
+
 do $$ begin
   perform public.punch_in();
   raise exception 'FAIL: second session on the same day was accepted';
@@ -349,7 +362,7 @@ reset role;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', true);
 set local role authenticated;
 do $$ begin
-  if (select count(*) from public.attendance_adjustments) <> 1 then
+  if (select count(*) from public.attendance_adjustments where reason not like 'Punched in again%') <> 1 then
     raise exception 'FAIL: employee A should see exactly their own adjustment';
   end if;
 end $$;
